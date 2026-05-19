@@ -85,11 +85,14 @@ La sección de administración muestra:
 
 ## 5. Pendiente para la Entrega 2
 
-- [ ] Integración del formulario de nueva mascota con el backend y MinIO.
 - [ ] Lógica de aceptación/rechazo de solicitudes de adopción.
 - [ ] Panel de refugio completo con filtros y acciones sobre publicaciones.
-- [ ] Diferenciación completa de roles (adoptante vs. refugio) en la UI.
+- [ ] WebSockets.
 - [ ] Notificaciones por email al aceptar/rechazar una solicitud.
+- [ ] Mensajería interna entre usuario y refugio.
+- [ ] Historias.
+
+---
 
 ---
 
