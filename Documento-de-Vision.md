@@ -1,0 +1,89 @@
+# 📄 Documento de Visión
+
+## 1. Descripción General
+
+**Huellitas Unidas** es una aplicación web con doble propósito: facilitar el proceso de adopción de mascotas para usuarios comunes, y servir como plataforma de gestión interna para refugios y organizaciones que dan animales en adopción.
+
+---
+
+## 2. Motivación
+
+Al observar el funcionamiento de distintas instituciones y agrupaciones que dan animales en adopción, se identificó una problemática común: la información está dispersa, en grupos de redes sociales o archivos internos de difícil acceso, tanto para los refugios como para los adoptantes.
+
+Este proyecto surge como respuesta a esa necesidad, apuntando a **mejorar la situación de los animales ayudando a quienes los ayudan**.
+
+---
+
+## 3. Usuarios del Sistema
+
+### 👤 Usuario Adoptante
+Usuario regular de la aplicación. Busca una mascota para adoptar.
+
+**Puede:**
+- Registrarse e iniciar sesión en la plataforma.
+- Ver el listado de mascotas disponibles y filtrarlas.
+- Ver el detalle de una publicación y sus datos.
+- Postularse como adoptante de una mascota publicada.
+
+### 🏠 Usuario Refugio
+Organización o institución que utiliza la plataforma como software de control.
+
+**Puede además:**
+- Publicar mascotas con nombre, descripción, especie, edad e imágenes.
+- Gestionar sus publicaciones (editar, activar, desactivar).
+- Ver y gestionar las solicitudes de adopción recibidas.
+- Llevar el seguimiento del estado de cada mascota (disponible, en proceso, adoptada).
+
+### 🛡️ Administrador
+Rol interno con acceso completo al sistema.
+
+**Puede además:**
+- Supervisar usuarios y publicaciones.
+- Gestionar el ciclo de vida de cada proceso de adopción.
+
+---
+
+## 4. Casos de Uso Principales
+
+| Caso de uso | Actor | Descripción |
+| :--- | :--- | :--- |
+| Registro de usuario | Adoptante / Refugio | Completar formulario con datos básicos (nombre, email, contraseña). |
+| Inicio de sesión | Todos | Autenticarse con email/usuario y contraseña, o mediante SSO. |
+| Ver publicaciones | Adoptante | Explorar la lista de mascotas disponibles en la plataforma. |
+| Ver detalle de mascota | Adoptante | Acceder a la información completa de una publicación. |
+| Postularse para adoptar | Adoptante | Expresar interés en adoptar una mascota publicada. |
+| Publicar mascota | Refugio | Dar de alta una mascota con sus datos e imágenes. |
+| Gestionar publicaciones | Refugio | Ver, editar y filtrar las publicaciones propias. |
+| Gestionar solicitudes | Refugio | Revisar las postulaciones recibidas y decidir sobre ellas. |
+
+---
+
+## 5. Alcance del Proyecto
+
+### ✅ Dentro del alcance
+- Registro e inicio de sesión de usuarios (manual + SSO con Keycloak).
+- Publicación de mascotas con imágenes y datos descriptivos.
+- Sistema de postulaciones para adopción.
+- Panel de gestión para usuarios refugio.
+- Autenticación segura con roles diferenciados.
+
+### ❌ Fuera del alcance (por ahora)
+- Aplicación móvil nativa.
+- Sistema de pagos o donaciones.
+- Chat en tiempo real entre adoptantes y refugios.
+- Integración directa con redes sociales.
+
+---
+
+## 6. Roadmap de Alto Nivel
+
+| Entrega | Objetivo |
+| :--- | :--- |
+| **Entrega 1 (PoC)** | Registro, login, listado de mascotas, postulación básica. |
+| **Entrega 2** | Panel de refugio, gestión de solicitudes, SSO completo. |
+| **Entrega 3** | Historial de adopciones, notificaciones, mejoras de UX. |
+| **Futuro** | Reportes de mascotas perdidas, geolocalización, WebSockets. |
+
+---
+
+*← [Home](Home) | [Documento de Arquitectura →](Documento-de-Arquitectura)*

@@ -1,0 +1,295 @@
+# ⚙️ Preparación del Entorno de Desarrollo
+
+Esta guía explica cómo clonar y levantar el proyecto completo en local, incluyendo HTTPS con certificados auto-firmados necesarios para que el SSO con Keycloak funcione correctamente.
+
+---
+
+## 1. Requisitos Previos
+
+Asegurate de tener instaladas las siguientes herramientas antes de comenzar:
+
+| Herramienta | Versión mínima | Verificar con |
+| :--- | :--- | :--- |
+| Docker | 24+ | `docker --version` |
+| Docker Compose | 2.x (plugin) | `docker compose version` |
+| Node.js | 18+ | `node --version` |
+| mkcert | Última | `mkcert --version` |
+| Git | Cualquier versión reciente | `git --version` |
+
+---
+
+## 2. Clonar los Repositorios
+
+El proyecto está dividido en repositorios separados. Clonalos dentro de una misma carpeta raíz:
+
+```bash
+mkdir huellitas-unidas && cd huellitas-unidas
+
+git clone https://github.com/huellitas-unidas/pets-front
+git clone https://github.com/huellitas-unidas/pets-backend
+git clone https://github.com/huellitas-unidas/pets-deployment
+```
+
+> ⚠️ Actualizá los nombres de repositorio según la organización real del proyecto.
+
+La estructura esperada es:
+
+```
+huellitas-unidas/
+├── pets-frontend/
+├── pets-backend/
+└── pets-infra/        ← docker-compose, nginx, keycloak config
+```
+
+---
+
+## 3. Configurar HTTPS con mkcert
+
+Keycloak **requiere HTTPS** para el flujo SSO. Usamos `mkcert` para generar certificados locales de confianza que el navegador acepta sin advertencias.
+
+### 3.1 Instalar mkcert
+
+```bash
+# macOS
+brew install mkcert
+
+# Linux (Debian/Ubuntu)
+sudo apt install libnss3-tools
+curl -JLO "https://dl.filippo.io/mkcert/latest?for=linux/amd64"
+chmod +x mkcert-v*-linux-amd64
+sudo mv mkcert-v*-linux-amd64 /usr/local/bin/mkcert
+
+# Windows (con Chocolatey)
+choco install mkcert
+```
+
+### 3.2 Generar los certificados
+
+```bash
+# Instalar la CA local en el sistema (solo la primera vez)
+mkcert -install
+
+# Generar los certificados para los dominios del proyecto
+cd pets-infra/nginx/certs
+mkcert localdev.me api.localdev.me auth.localdev.me pets.localdev.me
+```
+
+Esto genera dos archivos que Nginx utilizará:
+- `localdev.me+1.pem` → certificado público → Renombrar a `localdev.me.pem`
+- `localdev.me+1-key.pem` → clave privada → Renombrar a `localdev.me.key`
+
+> 💡 Verificá que los nombres de archivo coincidan con los referenciados en `nginx.conf`.
+
+---
+
+## 4. Configurar Variables de Entorno
+
+### General ( deploy completo)
+
+```bash
+cd ./
+cp .env.example .env
+```
+
+Completá el archivo `.env` con los siguientes valores:
+
+```env
+DATABASE_URL="postgresql://pets:pets@postgres:5432/pets_db"
+
+PORT=3001
+
+# Keycloak (OpenID Connect)
+KEYCLOAK_ISSUER=https://auth.localdev.me/realms/pets
+KEYCLOAK_AUDIENCE="pets-backend"
+
+#MinIO
+MINIO_ACCESS_KEY=admin
+MINIO_SECRET_KEY=adminadmin
+MINIO_BUCKET=report-images
+MINIO_PROFILE_BUCKET=profile
+MINIO_ROOT_USER=admin
+MINIO_ROOT_PASSWORD=adminadmin
+MINIO_ENDPOINT=http://minio:9000
+MINIO_PUBLIC_ENDPOINT=http://localhost:9000
+
+BACKEND_URL=http://backend:3001/api
+NODE_ENV=production
+
+BASE_URL=https://pets.localdev.me
+KEYCLOAK_CLIENT_ID=pets-backend
+APP_SIGNATURE_SECRET="secretkey123"
+
+CORS_ORIGIN="https://pets.localdev.me,http://localhost:3000"
+JWT_SECRET="secretkey123"
+JWT_ISSUER="pets-backend"
+JWT_EXPIRES_IN="1h"
+COOKIE_SECURE=true
+
+#SMTP (Mailtrap)
+SMTP_HOST=host.com
+SMTP_PORT=200
+SMTP_USER=correo@corre.com
+SMTP_PASS=**** **** **** ****
+SMTP_FROM=Huellitas Unidas <correo@corre.com>
+SMTP_SECURE=false
+```
+---
+### Frontend
+
+```bash
+cd pets-front
+cp .env.example .env
+```
+Completá el archivo `.env` con los siguientes valores:
+
+```env
+BACKEND_URL=http://localhost:3001/api
+NODE_ENV=develop
+
+KEYCLOAK_CLIENT_ID=pets-backend
+KEYCLOAK_ISSUER=http://localhost:8080/realms/pets
+
+BASE_URL=http://localhost:3000
+
+APP_SIGNATURE_SECRET="secret_signature_key"
+
+```
+
+### Backend
+
+```bash
+cd pets-backend
+cp .env.example .env
+```
+
+Completá el archivo `.env` con los siguientes valores:
+
+```env
+# Local development (Postgres exposed on host port 5433)
+DATABASE_URL="postgresql://pets:pets@localhost:5433/pets_db"
+
+# Inside Docker Compose (use the service name as the host)
+# DATABASE_URL="postgresql://pets:pets@postgres:5432/pets_db"
+
+PORT=3001
+BASE_URL="http://localhost:3000"
+CORS_ORIGIN="http://localhost:3000"
+JWT_SECRET="aHVlbGxpdGFzLXNlY3JldC1qd3Q="
+JWT_ISSUER="pets-backend"
+JWT_EXPIRES_IN="1h"
+COOKIE_SECURE=false
+
+# Keycloak (OpenID Connect)
+# Desde la máquina host apuntar a localhost; dentro de docker-compose usar el nombre del servicio.
+KEYCLOAK_ISSUER="http://localhost:8080/realms/pets"
+# KEYCLOAK_ISSUER="http://keycloak:8080/realms/pets"
+KEYCLOAK_AUDIENCE="pets-backend"
+
+#MinIO
+MINIO_ROOT_USER=admin
+MINIO_ROOT_PASSWORD=adminadmin
+MINIO_ACCESS_KEY=admin
+MINIO_SECRET_KEY=adminadmin
+MINIO_BUCKET=report-images
+MINIO_PROFILE_BUCKET=profile
+MINIO_ENDPOINT=http://minio:9000
+MINIO_PUBLIC_ENDPOINT=http://localhost:9000
+
+#SMTP (Mailtrap)
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=correo@correo.com
+SMTP_PASS=**** **** **** ****
+SMTP_FROM=Huellitas Unidas <correo@correo.com>
+SMTP_SECURE=false
+```
+---
+
+## 5. Levantar el Stack con Docker
+
+```bash
+cd ./ (Raiz del proyecto)
+
+docker compose up --build
+```
+
+Una vez levantado, los servicios estarán disponibles en:
+
+| Servicio | URL |
+| :--- | :--- |
+| Frontend (Next.js) | https://pets.localdev.me |
+| Backend (Node.js) | https://api.localdev.me |
+| Keycloak Admin | https://auth.localdev.me |
+| MinIO Console | https://minio.localdev.me:9001 |
+
+---
+
+## 6. Cargar Datos Iniciales (Seeds)
+
+Con el stack corriendo, ejecutá las semillas para poblar la base de datos con usuarios y mascotas de prueba:
+
+```bash
+docker compose exec backend npm run seed
+```
+
+Esto crea:
+- **Usuario Admin:** `admin@admin.com` / `admin1234!`
+- **Usuario Refugio de prueba:** con mascotas precargadas
+- **Mascotas de prueba:** con imágenes en MinIO
+
+---
+## 6. Configuración de SSO con Google (Identity Provider)
+
+Para permitir que los usuarios inicien sesión con su cuenta de Google, debés configurar Google como un **Identity Provider (IdP)** en Keycloak.
+
+### 6.1 En Google Cloud Console
+1. Accedé a [Google Cloud Console](https://console.cloud.google.com/).
+2. Co.
+   - Completá los datos de soporeá un nuevo proyecto (ej: "Huellitas Unidas").
+3. Configurá la **Pantalla de consentimiento de OAuth** (OAuth Consent Screen):
+   - Tipo de usuario: Externrte (nombre de la app, email).
+   - Agregá los alcances (scopes): `.../auth/userinfo.email`, `.../auth/userinfo.profile` y `openid`.
+4. Creá las **Credenciales**:
+   - Hacé clic en "Crear credenciales" -> "ID de cliente de OAuth".
+   - Tipo de aplicación: "Aplicación web".
+   - **Orígenes de JavaScript autorizados:** `https://auth.localdev.me`
+   - **URI de redireccionamiento autorizados:** `https://auth.localdev.me/realms/pets/broker/google/endpoint`
+5. Guardá el **Client ID** y el **Client Secret** que te proporciona Google.
+
+> 💡 Google otorga 300 dias de prueba gratis o dolares crédito limitados.
+
+### 6.2 En Keycloak Admin Console
+1. Entrá a `https://auth.localdev.me` e iniciá sesión como admin.
+2. Asegurate de estar en el Realm **pets**.
+3. En el menú lateral, seleccioná **Identity Providers**.
+4. En la lista "Add provider", elegí **Google**.
+5. Completá los campos:
+   - **Client ID**: El ID que obtuviste en Google.
+   - **Client Secret**: El secreto que obtuviste en Google.
+6. Guardá los cambios. Ahora, en la pantalla de login de la aplicación, aparecerá la opción "Google".
+
+---
+## 7. Verificación Final
+
+Checklist para confirmar que todo funciona:
+
+- [ ] `https://localdev.me` carga sin advertencia de certificado.
+- [ ] El login redirige correctamente a `https://auth.localdev.me`.
+- [ ] Después del login, el usuario queda autenticado en la app.
+- [ ] Las imágenes de las mascotas de prueba se visualizan correctamente.
+- [ ] El panel de administración es accesible con el usuario admin.
+
+---
+
+## 8. Problemas Frecuentes
+
+| Problema | Causa probable | Solución |
+| :--- | :--- | :--- |
+| Advertencia de certificado en el browser | mkcert no instalado correctamente | Ejecutar `mkcert -install` y reiniciar el browser |
+| Keycloak no acepta el proxy | `KC_PROXY_HEADERS` mal configurado | Verificar que esté en `xforwarded` en el compose |
+| Error de conexión a la DB | Contenedor de Postgres no listo | Esperar unos segundos y volver a intentar |
+| Imágenes no cargan | MinIO sin bucket configurado | Ejecutar el seed o crear el bucket manualmente en la consola de MinIO |
+
+---
+
+*← [Documento de Arquitectura](Documento-de-Arquitectura) | [Entrega 1 →](Entrega-1)*
