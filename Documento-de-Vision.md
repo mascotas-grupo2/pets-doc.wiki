@@ -61,16 +61,16 @@ Rol interno con acceso completo al sistema.
 ## 5. Alcance del Proyecto
 
 ### ✅ Dentro del alcance
-- Registro e inicio de sesión de usuarios (manual + SSO con Keycloak).
-- Publicación de mascotas con imágenes y datos descriptivos.
+- Registro e inicio de sesión de usuarios (manual + SSO con Google/Keycloak).
+- Publicación de mascotas con gestión de imágenes (MinIO) y geocodificación (Nominatim).
 - Sistema de postulaciones para adopción.
 - Panel de gestión para usuarios refugio.
 - Autenticación segura con roles diferenciados.
+- Notificaciones y mensajería básica entre adoptante y refugio.
 
 ### ❌ Fuera del alcance (por ahora)
 - Aplicación móvil nativa.
 - Sistema de pagos o donaciones.
-- Chat en tiempo real entre adoptantes y refugios.
 - Integración directa con redes sociales.
 
 ---
@@ -79,10 +79,10 @@ Rol interno con acceso completo al sistema.
 
 | Entrega | Objetivo |
 | :--- | :--- |
-| **Entrega 1 (PoC)** | Registro, login, listado de mascotas, postulación básica. |
-| **Entrega 2** | Panel de refugio, gestión de solicitudes, SSO completo. |
-| **Entrega 3** | Historial de adopciones, notificaciones, mejoras de UX. |
-| **Futuro** | Reportes de mascotas perdidas, geolocalización, WebSockets. |
+| **Entrega 1 (PoC)** | Registro, login, SSO, listado de mascotas, reporte con imágenes y geocodificación. |
+| **Entrega 2** | Panel de refugio, gestión de solicitudes, WebSockets (notificaciones/chat) e Historias. |
+| **Entrega 3** | Historial de adopciones, optimización de filtros y mejoras de UX. |
+| **Futuro** | Reportes de mascotas perdidas (comunidad), App móvil, sistema de donaciones. |
 
 ---
 

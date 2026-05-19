@@ -138,7 +138,7 @@ PetNote
 | `NODE_TLS_REJECT_UNAUTHORIZED` | `0` en desarrollo (certificados auto-firmados de mkcert). |
 | `DATABASE_URL` | Cadena de conexión a PostgreSQL. |
 | `MINIO_ENDPOINT` | URL interna de MinIO. |
-| `SMTP_HOST` / `SMTP_PORT` | Configuración del servidor de correo. |
+| `SMTP_HOST` / `SMTP_USER` / `SMTP_PASS` | Credenciales para el envío de correos (Gmail). |
 
 ---
 

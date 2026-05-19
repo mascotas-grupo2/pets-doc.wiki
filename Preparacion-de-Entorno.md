@@ -167,16 +167,16 @@ Esto crea:
 - **Mascotas de prueba:** con imágenes en MinIO
 
 ---
-## 6. Configuración de SSO con Google (Identity Provider)
+## 7. Configuración de SSO con Google (Identity Provider)
 
 Para permitir que los usuarios inicien sesión con su cuenta de Google, debés configurar Google como un **Identity Provider (IdP)** en Keycloak.
 
 ### 6.1 En Google Cloud Console
 1. Accedé a [Google Cloud Console](https://console.cloud.google.com/).
-2. Co.
-   - Completá los datos de soporeá un nuevo proyecto (ej: "Huellitas Unidas").
+2. Creá un nuevo proyecto (ej: "Huellitas Unidas").
 3. Configurá la **Pantalla de consentimiento de OAuth** (OAuth Consent Screen):
-   - Tipo de usuario: Externrte (nombre de la app, email).
+   - Tipo de usuario: Externo.
+   - Completá los datos de soporte (nombre de la app, email).
    - Agregá los alcances (scopes): `.../auth/userinfo.email`, `.../auth/userinfo.profile` y `openid`.
 4. Creá las **Credenciales**:
    - Hacé clic en "Crear credenciales" -> "ID de cliente de OAuth".
@@ -198,18 +198,18 @@ Para permitir que los usuarios inicien sesión con su cuenta de Google, debés c
 6. Guardá los cambios. Ahora, en la pantalla de login de la aplicación, aparecerá la opción "Google".
 
 ---
-## 7. Configuración de Correo (SMTP Gmail) 
+## 8. Configuración de Correo (SMTP Gmail) 
 
 Para que el sistema envíe correos (verificación de cuenta), seguí este instructivo: 
 
 1. Verificación en 2 pasos: Activala en tu cuenta de Google (Seguridad > Acceso a Google). 
 2. Contraseña de Aplicación:
-  - Buscá "Contraseñas de aplicaciones" en el buscador de tu cuenta de Google.
-  - Elegí un nombre (ej: "Huellitas Backend").
-  - Copiá el código de 16 letras que te dará Google. 
+   - Buscá "Contraseñas de aplicaciones" en el buscador de tu cuenta de Google.
+   - Elegí un nombre (ej: "Huellitas Backend").
+   - Copiá el código de 16 letras que te dará Google. 
 3. Configuración .env: Pegá ese código en SMTP_PASS (sin espacios) y asegurate de que SMTP_USER sea tu dirección de Gmail.
 
-## 8. Verificación Final
+## 9. Verificación Final
 
 Checklist para confirmar que todo funciona:
 
@@ -221,7 +221,7 @@ Checklist para confirmar que todo funciona:
 
 ---
 
-## 9. Problemas Frecuentes
+## 10. Problemas Frecuentes
 
 | Problema | Causa probable | Solución |
 | :--- | :--- | :--- |
