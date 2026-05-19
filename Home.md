@@ -6,12 +6,13 @@ Bienvenido a la documentación técnica y funcional del proyecto **Huellitas Uni
 
 ## ¿Qué es el proyecto?
 
-Esta aplicación web tiene un doble propósito:
+Esta aplicación web tiene tres propósitos principales:
 
 - **Para adoptantes:** Permite explorar mascotas disponibles, filtrarlas y postularse para una adopción de forma ordenada y centralizada.
 - **Para refugios:** Funciona como software de control interno para llevar el seguimiento ágil de mascotas rescatadas, adoptadas y en proceso, con toda la información centralizada.
+- **Para la comunidad:** Permite reportar mascotas perdidas, consultar publicaciones activas y colaborar para reunir animales con sus familias.
 
-La motivación surge de una realidad observable: muchas organizaciones y refugios tienen información dispersa, de difícil acceso para los potenciales adoptantes. Este proyecto busca resolver eso con una plataforma accesible, segura y fácil de usar.
+La motivación surge de una realidad observable: muchas organizaciones, refugios y personas de la comunidad manejan información dispersa en redes sociales, chats o archivos internos, de difícil acceso para quienes buscan adoptar o ayudar a encontrar una mascota. Este proyecto busca resolver eso con una plataforma accesible, segura y fácil de usar.
 
 ---
 

@@ -60,7 +60,9 @@ API REST que concentra toda la lógica de negocio.
 - Integración con MinIO para subida y gestión de imágenes.
 - Geocodificación de direcciones a coordenadas (lat/long) usando Nominatim.
 - Sincronización de usuarios con Keycloak (`/auth/sso-sync`).
-- Envío de correos de verificación y notificaciones mediante SMTP.
+- Envío de correos transaccionales mediante SMTP:
+  - verificación de cuenta;
+  - recuperación/restablecimiento de contraseña.
 
 ### 3.3 Keycloak 25 – SSO
 
@@ -100,31 +102,38 @@ User
  ├── id
  ├── email
  ├── name
- ├── role: (adoptante | refugio | admin)
- └── emailVerified: boolean
+ ├── role: (user | admin)
+ ├── adopter: boolean
+ ├── emailVerified: boolean
+ └── photo
 
 Pet
  ├── id
  ├── name
- ├── species
+ ├── animalType: (perro | gato | otro)
  ├── description
- ├── age
- ├── images: string[]
- ├── status: (disponible | en_proceso | adoptada)
- ├── isPublic: boolean
- └── userId (FK → User/Refugio)
+ ├── photos: string[]
+ ├── location
+ ├── latitud / longitud
+ ├── status: (perdido | encontrado | en tránsito | en tratamiento médico | en adopción | adoptado)
+ ├── medicalStatus: (sano | en evaluación | en tratamiento | post-operatorio | recuperándose | crítico)
+ └── userId
 
-AdoptionRequest
+Adoption
  ├── id
- ├── status: (pendiente | aceptada | rechazada)
- ├── userId (FK → User/Adoptante)
- └── petId (FK → Pet)
+ ├── userId
+ ├── petId
+ ├── datos del postulante
+ ├── preferencias y condiciones del hogar
+ └── createdAt
 
 PetNote
  ├── id
- ├── content
- ├── type: (medical | general)
- └── petId (FK → Pet)
+ ├── petId
+ ├── authorId / authorName
+ ├── text
+ ├── kind: (general | medica | adopcion)
+ └── createdAt
 ```
 
 ---

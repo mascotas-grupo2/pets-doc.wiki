@@ -25,6 +25,14 @@ Usuario regular de la aplicación. Busca una mascota para adoptar.
 - Ver el detalle de una publicación y sus datos.
 - Postularse como adoptante de una mascota publicada.
 
+### Usuario Base
+Persona que participa en la comunidad reportando o consultando publicaciones de mascotas perdidas.
+
+**Puede:**
+- Consultar publicaciones de mascotas perdidas.
+- Reportar una mascota perdida con fotos, ubicación y datos de contacto.
+- Aportar información útil para facilitar el reencuentro con su familia.
+
 ### 🏠 Usuario Refugio
 Organización o institución que utiliza la plataforma como software de control.
 
@@ -51,10 +59,13 @@ Rol interno con acceso completo al sistema.
 | Inicio de sesión | Todos | Autenticarse con email/usuario y contraseña, o mediante SSO. |
 | Ver publicaciones | Adoptante | Explorar la lista de mascotas disponibles en la plataforma. |
 | Ver detalle de mascota | Adoptante | Acceder a la información completa de una publicación. |
+| Reportar mascota perdida | Usuario Base | Publicar un reporte con datos, fotos, ubicación y contacto. |
+| Consultar mascotas perdidas | Usuario Base / Adoptante | Buscar publicaciones activas y filtrar por tipo, ubicación u otros datos. |
 | Postularse para adoptar | Adoptante | Expresar interés en adoptar una mascota publicada. |
 | Publicar mascota | Refugio | Dar de alta una mascota con sus datos e imágenes. |
 | Gestionar publicaciones | Refugio | Ver, editar y filtrar las publicaciones propias. |
 | Gestionar solicitudes | Refugio | Revisar las postulaciones recibidas y decidir sobre ellas. |
+| Actualizar estado de mascota | Refugio / Administrador | Cambiar el estado de una mascota y registrar notas de seguimiento. |
 
 ---
 
@@ -66,13 +77,12 @@ Rol interno con acceso completo al sistema.
 - Sistema de postulaciones para adopción.
 - Panel de gestión para usuarios refugio.
 - Autenticación segura con roles diferenciados.
-- Notificaciones y mensajería básica entre adoptante y refugio.
 
 ### ❌ Fuera del alcance (por ahora)
 - Aplicación móvil nativa.
 - Sistema de pagos o donaciones.
 - Integración directa con redes sociales.
-
+- Notificaciones y mensajería básica entre adoptante y refugio.
 ---
 
 ## 6. Roadmap de Alto Nivel
@@ -80,9 +90,9 @@ Rol interno con acceso completo al sistema.
 | Entrega | Objetivo |
 | :--- | :--- |
 | **Entrega 1 (PoC)** | Registro, login, SSO, listado de mascotas, reporte con imágenes y geocodificación. |
-| **Entrega 2** | Panel de refugio, gestión de solicitudes, WebSockets (notificaciones/chat) e Historias. |
-| **Entrega 3** | Historial de adopciones, optimización de filtros y mejoras de UX. |
-| **Futuro** | Reportes de mascotas perdidas (comunidad), App móvil, sistema de donaciones. |
+| **Entrega 2** | Verificación de email, recuperación de contraseña, panel admin de usuarios/mascotas, roles y seguimiento con notas. |
+| **Entrega 3** | Gestión completa de solicitudes de adopción, estados de solicitud, cierre formal de avisos y vista geográfica de reportes. |
+| **Futuro** | Notificaciones en tiempo real, mensajería interna, app móvil, donaciones y mejoras de comunicación con refugios. |
 
 ---
 

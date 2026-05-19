@@ -21,54 +21,46 @@ Demostrar la viabilidad técnica del proyecto con un prototipo funcional que cub
 
 ## 3. Funcionalidades Implementadas
 
-### ✅ Registro de usuarios
-El usuario puede registrarse en la aplicación completando un formulario con sus datos básicos:
-- Nombre y apellido
-- Nombre de usuario
-- Edad
-- Email
-- Contraseña
+### ✅ Registro, login y seguridad de cuenta
+El usuario puede registrarse completando un formulario con nombre, email y contraseña.
 
-El backend gestiona el hash de la contraseña y el envío de un correo de verificación.
+El flujo de autenticación incluye:
+- Hash de contraseña en backend.
+- Envío de correo de verificación.
+- Bloqueo de login hasta verificar el email.
+- Inicio de sesión manual con email y contraseña.
+- Inicio de sesión mediante SSO con Keycloak/Google.
+- Recuperación y restablecimiento de contraseña por email.
 
-### ✅ Inicio de sesión (Login)
-El usuario puede autenticarse ingresando su email/usuario y contraseña.
+### ✅ Mascotas y reportes
+El usuario puede consultar publicaciones activas y ver el detalle de cada mascota.
 
-La autenticación está integrada con **Keycloak** mediante SSO. El flujo completo incluye:
-1. Redirección al proveedor de identidad (`auth.localdev.me`).
-2. Intercambio de código por tokens (Server-to-Server).
-3. Sincronización JIT del usuario en la base de datos local.
-
-### ✅ Pantalla principal – Listado de mascotas
-Al ingresar, el usuario ve un listado de las publicaciones activas en la plataforma. Cada publicación muestra:
-- Foto de la mascota
-- Nombre y especie
-- Descripción breve
-- Usuario/refugio que la publicó
-
-### ✅ Detalle de publicación
-Al hacer clic en una mascota, el usuario accede a la información completa:
-- Todos los datos de la mascota
-- Quién la publicó
-- Botón para **postularse como adoptante**
-
-### ✅ Reportar mascota (Nueva Mascota)
-Flujo completo implementado (Frontend + Backend + MinIO):
+El flujo de reporte incluye:
 - Formulario tipo Wizard (paso a paso).
-- Nombre de la mascota
-- Especie
-- Descripción
-- Edad (en años o meses)
-- Estado de visibilidad (pública / privada)
-- **Subida de múltiples imágenes:** Procesadas mediante `FileReader` en el cliente y persistidas en MinIO.
-- **Geocodificación:** Integración con Nominatim para obtener coordenadas de la ubicación.
+- Datos generales de la mascota.
+- Fotos múltiples.
+- Datos de contacto.
+- Ubicación con mapa/autocomplete.
+- Subida de imágenes a MinIO.
+- Geocodificación con Nominatim para guardar coordenadas.
 
-### 🔧 Panel de administración (solo frontend)
-La sección de administración muestra:
-- **Solicitudes de adopción** recibidas sobre las publicaciones propias.
-- **Mis publicaciones**, con opciones de filtrado y acciones básicas.
+### ✅ Adopción
+El usuario puede completar una solicitud de adopción.
 
-> ⚠️ La lógica de gestión de solicitudes en el backend está pendiente para la Entrega 2.
+El flujo implementado permite:
+- Completar datos personales y condiciones del hogar.
+- Asociar la solicitud a una mascota mediante `petId` cuando se inicia desde una publicación.
+- Marcar al usuario como adoptante al finalizar el formulario.
+
+### ✅ Panel de administración
+La sección de administración está implementada en frontend y backend.
+
+Incluye:
+- Panel de usuarios con búsqueda, filtros, paginación y cambio de rol.
+- Panel de mascotas con búsqueda y filtro por estado.
+- Edición de datos de la mascota.
+- Cambio de estado de publicación y estado médico.
+- Notas de seguimiento por mascota.
 
 ---
 
@@ -78,7 +70,7 @@ La sección de administración muestra:
 | :--- | :--- |
 | SSO con Keycloak desde el inicio | Se priorizó montar la autenticación correctamente para no tener que migrarla después. |
 | HTTPS local con mkcert + Nginx | Necesario para que Keycloak funcione en desarrollo sin excepciones de seguridad. |
-| MinIO como almacenamiento | Se configuró el servicio aunque la integración completa queda para la Entrega 2. |
+| MinIO como almacenamiento | Se utiliza para almacenar las imágenes asociadas a las publicaciones de mascotas. |
 | TypeORM con PostgreSQL | Modelo relacional, mejor adaptado al dominio de usuarios, mascotas y solicitudes. |
 
 ---
@@ -86,7 +78,7 @@ La sección de administración muestra:
 ## 5. Pendiente para la Entrega 2
 
 - [ ] Lógica de aceptación/rechazo de solicitudes de adopción.
-- [ ] Panel de refugio completo con filtros y acciones sobre publicaciones.
+- [ ] Gestión completa de solicitudes de adopción desde administración/refugio.
 - [ ] WebSockets.
 - [ ] Notificaciones por email al aceptar/rechazar una solicitud.
 - [ ] Mensajería interna entre usuario y refugio.
