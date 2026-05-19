@@ -94,19 +94,5 @@ La sección de administración muestra:
 
 ---
 
----
-
-## 6. Capturas de Pantalla
-
-> _(Agregar capturas de la aplicación funcionando)_
->
-> Ejemplo:
-> ```
-> ![Login](./assets/screenshot-login.png)
-> ![Home](./assets/screenshot-home.png)
-> ![Detalle mascota](./assets/screenshot-detalle.png)
-> ```
-
----
 
 *← [Preparación del Entorno](Preparacion-de-Entorno) | [Home](Home)*
