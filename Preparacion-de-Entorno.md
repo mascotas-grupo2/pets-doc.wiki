@@ -209,7 +209,7 @@ Para que el sistema envíe correos (verificación de cuenta), seguí este instru
   - Copiá el código de 16 letras que te dará Google. 
 3. Configuración .env: Pegá ese código en SMTP_PASS (sin espacios) y asegurate de que SMTP_USER sea tu dirección de Gmail.
 
-## 7. Verificación Final
+## 8. Verificación Final
 
 Checklist para confirmar que todo funciona:
 
@@ -221,7 +221,7 @@ Checklist para confirmar que todo funciona:
 
 ---
 
-## 8. Problemas Frecuentes
+## 9. Problemas Frecuentes
 
 | Problema | Causa probable | Solución |
 | :--- | :--- | :--- |
