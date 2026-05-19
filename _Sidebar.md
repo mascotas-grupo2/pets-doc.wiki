@@ -3,7 +3,7 @@
 * [[Home]]
 
 ### 📋 Documentación
-* [[Documento-de-Visión]]
+* [[Documento-de-Vision]]
 * [[Documento-de-Arquitectura]]
-* [[Preparación-del-Entorno]]
+* [[Preparacion-de-Entorno]]
 * [[Entrega-1]]
