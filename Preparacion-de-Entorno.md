@@ -36,7 +36,7 @@ La estructura esperada es:
 
 ```
 huellitas-unidas/
-├── pets-frontend/
+├── pets-front/
 ├── pets-backend/
 └── docker-compose.yml        ← nginx, keycloak config
 ```
@@ -125,85 +125,14 @@ JWT_ISSUER="pets-backend"
 JWT_EXPIRES_IN="1h"
 COOKIE_SECURE=true
 
-#SMTP (Mailtrap)
-SMTP_HOST=host.com
-SMTP_PORT=200
-SMTP_USER=correo@corre.com
-SMTP_PASS=**** **** **** ****
-SMTP_FROM=Huellitas Unidas <correo@corre.com>
-SMTP_SECURE=false
-```
----
-### Frontend
-
-```bash
-cd pets-front
-cp .env.example .env
-```
-Completá el archivo `.env` con los siguientes valores:
-
-```env
-BACKEND_URL=http://localhost:3001/api
-NODE_ENV=develop
-
-KEYCLOAK_CLIENT_ID=pets-backend
-KEYCLOAK_ISSUER=http://localhost:8080/realms/pets
-
-BASE_URL=http://localhost:3000
-
-APP_SIGNATURE_SECRET="secret_signature_key"
-
-```
-
-### Backend
-
-```bash
-cd pets-backend
-cp .env.example .env
-```
-
-Completá el archivo `.env` con los siguientes valores:
-
-```env
-# Local development (Postgres exposed on host port 5433)
-DATABASE_URL="postgresql://pets:pets@localhost:5433/pets_db"
-
-# Inside Docker Compose (use the service name as the host)
-# DATABASE_URL="postgresql://pets:pets@postgres:5432/pets_db"
-
-PORT=3001
-BASE_URL="http://localhost:3000"
-CORS_ORIGIN="http://localhost:3000"
-JWT_SECRET="aHVlbGxpdGFzLXNlY3JldC1qd3Q="
-JWT_ISSUER="pets-backend"
-JWT_EXPIRES_IN="1h"
-COOKIE_SECURE=false
-
-# Keycloak (OpenID Connect)
-# Desde la máquina host apuntar a localhost; dentro de docker-compose usar el nombre del servicio.
-KEYCLOAK_ISSUER="http://localhost:8080/realms/pets"
-# KEYCLOAK_ISSUER="http://keycloak:8080/realms/pets"
-KEYCLOAK_AUDIENCE="pets-backend"
-
-#MinIO
-MINIO_ROOT_USER=admin
-MINIO_ROOT_PASSWORD=adminadmin
-MINIO_ACCESS_KEY=admin
-MINIO_SECRET_KEY=adminadmin
-MINIO_BUCKET=report-images
-MINIO_PROFILE_BUCKET=profile
-MINIO_ENDPOINT=http://minio:9000
-MINIO_PUBLIC_ENDPOINT=http://localhost:9000
-
-#SMTP (Mailtrap)
+# SMTP (Gmail)
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
-SMTP_USER=correo@correo.com
-SMTP_PASS=**** **** **** ****
-SMTP_FROM=Huellitas Unidas <correo@correo.com>
+SMTP_USER="tu-correo@gmail.com"
+SMTP_PASS="tu-codigo-de-16-caracteres"
+SMTP_FROM="Huellitas Unidas <tu-correo@gmail.com>"
 SMTP_SECURE=false
 ```
----
 
 ## 5. Levantar el Stack con Docker
 
@@ -269,6 +198,17 @@ Para permitir que los usuarios inicien sesión con su cuenta de Google, debés c
 6. Guardá los cambios. Ahora, en la pantalla de login de la aplicación, aparecerá la opción "Google".
 
 ---
+## 7. Configuración de Correo (SMTP Gmail) 
+
+Para que el sistema envíe correos (verificación de cuenta), seguí este instructivo: 
+
+1. Verificación en 2 pasos: Activala en tu cuenta de Google (Seguridad > Acceso a Google). 
+2. Contraseña de Aplicación:
+  - Buscá "Contraseñas de aplicaciones" en el buscador de tu cuenta de Google.
+  - Elegí un nombre (ej: "Huellitas Backend").
+  - Copiá el código de 16 letras que te dará Google. 
+3. Configuración .env: Pegá ese código en SMTP_PASS (sin espacios) y asegurate de que SMTP_USER sea tu dirección de Gmail.
+
 ## 7. Verificación Final
 
 Checklist para confirmar que todo funciona:
