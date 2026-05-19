@@ -38,7 +38,7 @@ La estructura esperada es:
 huellitas-unidas/
 ├── pets-frontend/
 ├── pets-backend/
-└── pets-infra/        ← docker-compose, nginx, keycloak config
+└── docker-compose.yml        ← nginx, keycloak config
 ```
 
 ---
