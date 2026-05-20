@@ -115,7 +115,7 @@ MINIO_PUBLIC_ENDPOINT=http://localhost:9000
 BACKEND_URL=http://backend:3001/api
 NODE_ENV=production
 
-BASE_URL=https://pets.localdev.me
+FRONTEND_URL=https://pets.localdev.me
 KEYCLOAK_CLIENT_ID=pets-backend
 APP_SIGNATURE_SECRET="secretkey123"
 
