@@ -1,12 +1,17 @@
 # ⚙️ Preparación del Entorno de Desarrollo
+# Preparación de Entorno
 
 Esta guía explica cómo clonar y levantar el proyecto completo en local, incluyendo HTTPS con certificados auto-firmados necesarios para que el SSO con Keycloak funcione correctamente.
+Este documento describe los pasos necesarios para configurar el entorno de desarrollo y producción. La arquitectura utiliza un proxy inverso (Nginx) que depende de variables de entorno para gestionar los dominios y certificados.
 
 ---
+## Configuración de Variables de Entorno (.env)
 
 ## 1. Requisitos Previos
+Cree o edite el archivo `.env` en la raíz del proyecto y asegúrese de definir las siguientes variables. Estas serán utilizadas por Docker y la plantilla de Nginx (`default.conf.template`).
 
 Asegurate de tener instaladas las siguientes herramientas antes de comenzar:
+### Dominios y SSL
 
 | Herramienta | Versión mínima | Verificar con |
 | :--- | :--- | :--- |
@@ -15,6 +20,12 @@ Asegurate de tener instaladas las siguientes herramientas antes de comenzar:
 | Node.js | 18+ | `node --version` |
 | mkcert | Última | `mkcert --version` |
 | Git | Cualquier versión reciente | `git --version` |
+```properties
+# Dominios de los servicios
+DOMAIN_FRONTEND=pets.localdev.me
+DOMAIN_BACKEND=backend.localdev.me
+DOMAIN_KEYCLOAK=auth.localdev.me
+DOMAIN_MINIO=minio.localdev.me
 
 ---
 
@@ -27,12 +38,19 @@ mkdir huellitas-unidas && cd huellitas-unidas
 
 git clone https://github.com/huellitas-unidas/pets-front
 git clone https://github.com/huellitas-unidas/pets-backend
+#El pets-deployment debe estar como padre de las carpetas back y front
 git clone https://github.com/huellitas-unidas/pets-deployment
+# Rutas internas de certificados (mapeadas en el volumen de Docker)
+SSL_CERT_PATH=/etc/nginx/certs/localdev.me.crt
+SSL_KEY_PATH=/etc/nginx/certs/localdev.me.key
 ```
 
 > ⚠️ Actualizá los nombres de repositorio según la organización real del proyecto.
+> [!IMPORTANT]
+> **Paso a Producción:** Al hostear la aplicación, cambie los valores de `localdev.me` por su dominio real y actualice las rutas `SSL_CERT_PATH` y `SSL_KEY_PATH` para que apunten a certificados válidos (ej. Let's Encrypt).
 
 La estructura esperada es:
+### PostgreSQL
 
 ```
 huellitas-unidas/
@@ -40,6 +58,7 @@ huellitas-unidas/
 ├── pets-backend/
 └── docker-compose.yml        ← nginx, keycloak config
 ```
+Configure las variables de conexión para la base de datos:
 
 ---
 
@@ -94,6 +113,17 @@ cp .env.example .env
 Completá el archivo `.env` con los siguientes valores:
 
 ```env
+# Dominios de los servicios
+DOMAIN_FRONTEND=pets.localdev.me
+DOMAIN_BACKEND=backend.localdev.me
+DOMAIN_KEYCLOAK=auth.localdev.me
+DOMAIN_MINIO=minio.localdev.me
+
+# Rutas internas de certificados (mapeadas en el volumen de Docker)
+SSL_CERT_PATH=/etc/nginx/certs/localdev.me.crt
+SSL_KEY_PATH=/etc/nginx/certs/localdev.me.key
+
+
 DATABASE_URL="postgresql://pets:pets@postgres:5432/pets_db"
 
 PORT=3001
@@ -233,3 +263,6 @@ Checklist para confirmar que todo funciona:
 ---
 
 *← [Documento de Arquitectura](Documento-de-Arquitectura) | [Entrega 1 →](Entrega-1)*
+*Pendiente completar detalles de credenciales y host.*
+
+
