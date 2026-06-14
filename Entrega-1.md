@@ -10,16 +10,7 @@ Demostrar la viabilidad técnica del proyecto con un prototipo funcional que cub
 
 ---
 
-## 2. Diagrama de Casos de Uso
-
-> _(Insertar imagen del diagrama aquí)_
->
-> Podés subirla al repo con `git add` y referenciarla así:
-> `![Diagrama de casos de uso](./assets/diagrama-cu-entrega1.png)`
-
----
-
-## 3. Funcionalidades Implementadas
+## 2. Funcionalidades Implementadas
 
 ### ✅ Registro, login y seguridad de cuenta
 El usuario puede registrarse completando un formulario con nombre, email y contraseña.

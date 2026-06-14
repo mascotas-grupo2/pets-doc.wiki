@@ -24,7 +24,8 @@ La motivación surge de una realidad observable: muchas organizaciones, refugios
 | [📄 Documento de Visión](Documento-de-Vision) | Objetivos, usuarios, casos de uso y alcance del sistema. |
 | [🏗️ Documento de Arquitectura](Documento-de-Arquitectura) | Stack tecnológico, diagrama de flujo y decisiones de diseño. |
 | [⚙️ Preparación del Entorno](Preparacion-de-Entorno) | Guía paso a paso para levantar el proyecto en local. |
-| [🚀 Entrega 1](Entrega-1) | Funcionalidades implementadas, casos de uso y estado actual. |
+| [🚀 Entrega 1](Entrega-1) | Funcionalidades implementadas, detalles y estado actual. |
+| [🚀 Entrega 2](Entrega-2) | Funcionalidades implementadas, detalles y estado actual. |
 
 ---
 
