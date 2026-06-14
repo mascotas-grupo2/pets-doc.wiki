@@ -138,6 +138,103 @@ PetNote
 
 ---
 
+## Roles del sistema
+
+El sistema posee tres tipos de usuario:
+
+### Usuario
+
+Puede:
+
+- Registrarse e iniciar sesión.
+- Publicar mascotas perdidas.
+- Publicar mascotas encontradas.
+- Comentar publicaciones.
+- Contactar administradores.
+- Consultar publicaciones.
+
+### Adoptante
+
+Es un usuario que completó una solicitud de adopción.
+
+Además de las funcionalidades de Usuario puede:
+
+- Solicitar adopciones.
+- Participar en evaluaciones.
+- Recibir seguimientos.
+- Mantener comunicación con el refugio durante el proceso de adopción.
+
+### Administrador
+
+Gestiona la operación del refugio.
+
+Puede:
+
+- Gestionar usuarios.
+- Gestionar publicaciones.
+- Aprobar o rechazar adopciones.
+- Programar seguimientos.
+- Moderar comentarios.
+- Gestionar estados de mascotas.
+- Comunicarse con usuarios y adoptantes.
+
+## Arquitectura lógica
+
+La aplicación está organizada en cuatro dominios principales:
+
+### Gestión de Usuarios
+
+Responsable de:
+
+- Registro
+- Login
+- Roles
+- Perfil
+- Recuperación de contraseña
+
+Entidad principal:
+
+- User
+
+### Gestión de Mascotas
+
+Responsable de:
+
+- Mascotas perdidas
+- Mascotas encontradas
+- Mascotas en refugio
+- Mascotas en adopción
+
+Entidad principal:
+
+- Pet
+
+### Gestión de Adopciones
+
+Responsable de:
+
+- Solicitudes
+- Compatibilidad
+- Evaluaciones
+- Decisiones administrativas
+
+Entidad principal:
+
+- Adoption
+
+### Gestión de Seguimientos
+
+Responsable de:
+
+- Visitas
+- Entrevistas
+- Llamados
+- Controles posteriores a la adopción
+
+Entidad principal:
+
+- Followup
+
 ## 5. Variables de Entorno Críticas
 
 | Variable | Propósito |
