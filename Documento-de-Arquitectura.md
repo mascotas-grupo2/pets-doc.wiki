@@ -6,19 +6,26 @@ El sistema utiliza una arquitectura de **tres capas desacopladas**, orquestadas 
 
 ```
 Usuario
-  │
-  ▼
-[Nginx – Proxy Reverso + SSL (mkcert)]
-  │
-  ├──▶ [Next.js – Frontend + Proxy Interno (/api/proxy)]
-  │              │
-  │              └──▶ [Node.js + TypeORM – Backend API REST]
-  │                          │
-  │              ┌───────────┴───────────┐
-  │              ▼                       ▼
-  │         [PostgreSQL]             [MinIO – S3]
-  │
-  └──▶ [Keycloak – SSO]
+   │
+   ▼
+┌───────────────────────────────┐
+│ Nginx Reverse Proxy + HTTPS   │
+│ localdev.me (mkcert)          │
+└──────────────┬────────────────┘
+               │
+    ┌──────────┼──────────┬───────────┐
+    ▼          ▼          ▼           ▼
+
+pets.       backend.    auth.      minio.
+localdev.me localdev.me localdev.me localdev.me
+
+    │          │          │           │
+    ▼          ▼          ▼           ▼
+
+ Next.js    Backend     Keycloak    MinIO
+    │
+    ▼
+ PostgreSQL
 ```
 
 ---
@@ -93,6 +100,25 @@ Almacenamiento de objetos compatible con S3.
 - Las imágenes tienen política pública de lectura, accesibles vía el proxy de Next.js.
 - Las URLs de origen están protegidas; el acceso externo siempre pasa por el proxy.
 
+### Servicios adicionales
+
+El backend incorpora:
+
+- Validación JWT propia.
+- Integración OAuth2/OpenID Connect mediante Keycloak.
+- WebSockets para mensajería en tiempo real.
+- Integración SMTP para:
+  - verificación de cuenta;
+  - recuperación de contraseña;
+  - notificaciones futuras.
+- Gestión de imágenes mediante MinIO.
+
+### Buckets
+
+| Bucket | Uso |
+|----------|----------|
+| report-images | Fotos de mascotas |
+| profile | Imágenes de perfil |
 ---
 
 ## 4. Modelo de Datos (Entidades Principales)
@@ -107,17 +133,36 @@ User
  ├── emailVerified: boolean
  └── photo
 
-Pet
+ Pet
  ├── id
  ├── name
- ├── animalType: (perro | gato | otro)
  ├── description
- ├── photos: string[]
+ ├── photo
+ ├── photos[]
+ ├── animalTypeId
+ ├── sexId
+ ├── breed
+ ├── ageMonths
+ ├── color
+ ├── weightKg
+ ├── heightCm
  ├── location
- ├── latitud / longitud
- ├── status: (perdido | encontrado | en tránsito | en tratamiento médico | en adopción | adoptado)
- ├── medicalStatus: (sano | en evaluación | en tratamiento | post-operatorio | recuperándose | crítico)
- └── userId
+ ├── latitud
+ ├── longitud
+ ├── reward
+ ├── hasCollar
+ ├── hasTag
+ ├── microchipped
+ ├── vaccinated
+ ├── neutered
+ ├── friendlyWithKids
+ ├── friendlyWithPets
+ ├── activityLevelId
+ ├── trained
+ ├── statusId (perdido | encontrado | en tránsito | en tratamiento médico | en adopción | adoptado)
+ ├── medicalStatusId (sano | en evaluación | en tratamiento | post-operatorio | recuperándose | crítico)
+ ├── reportStatusId
+ └── viewsCount
 
 Adoption
  ├── id
@@ -245,6 +290,16 @@ Entidad principal:
 | `DATABASE_URL` | Cadena de conexión a PostgreSQL. |
 | `MINIO_ENDPOINT` | URL interna de MinIO. |
 | `SMTP_HOST` / `SMTP_USER` / `SMTP_PASS` | Credenciales para el envío de correos (Gmail). |
+| `DOMAIN_FRONTEND` | Dominio frontend |
+| `DOMAIN_BACKEND` | Dominio backend |
+| `DOMAIN_KEYCLOAK` | Dominio Keycloak |
+| `DOMAIN_MINIO` | Dominio MinIO |
+| `BACKEND_URL` | URL interna del backend |
+| `MINIO_BUCKET` | Bucket mascotas |
+| `MINIO_PROFILE_BUCKET` | Bucket perfiles |
+| `WS_BACKEND_URL` | WebSockets |
+| `SMTP_*` | Correo transaccional |
+| `CORS_ORIGIN` | Orígenes permitidos |
 
 ---
 
@@ -258,6 +313,25 @@ Entidad principal:
 | Nominatim para geocoding | Google Maps API | Gratuito, sin necesidad de API key externa |
 | Docker Compose | Kubernetes | Menor complejidad para desarrollo y entregas académicas |
 | PostgreSQL | MongoDB | Modelo relacional más adecuado para los datos del dominio |
+
+## Infraestructura Docker
+
+La plataforma se ejecuta mediante Docker Compose.
+
+Servicios desplegados:
+
+- postgres
+- backend
+- frontend
+- keycloak
+- minio
+- minio-init
+- reverse_proxy
+
+Redes:
+
+- internal_network
+- external_network
 
 ---
 
