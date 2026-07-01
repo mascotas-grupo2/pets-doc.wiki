@@ -23,6 +23,7 @@ La motivación surge de una realidad observable: muchas organizaciones, refugios
 | [🏠 Home](Home) | Esta página. Índice general y descripción del proyecto. |
 | [📄 Documento de Visión](Documento-de-Vision) | Objetivos, usuarios, casos de uso y alcance del sistema. |
 | [🏗️ Documento de Arquitectura](Documento-de-Arquitectura) | Stack tecnológico, diagrama de flujo y decisiones de diseño. |
+| [🏢 Arquitectura Multi-Tenant](Multi-Tenant) | Soporte de múltiples refugios: roles, aislamiento de datos y RLS. |
 | [⚙️ Preparación del Entorno](Preparacion-de-Entorno) | Guía paso a paso para levantar el proyecto en local. |
 | [🚀 Entrega 1](Entrega-1) | Funcionalidades implementadas, detalles y estado actual. |
 | [🚀 Entrega 2](Entrega-2) | Funcionalidades implementadas, detalles y estado actual. |
