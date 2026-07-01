@@ -22,7 +22,6 @@ En la Entrega 2 se identificó la necesidad de este estado y quedó planificado.
 ## 2. Roles
 
 El sistema contempla tres tipos de usuario.
-
 ```mermaid
 %%{init: {'theme':'default'}}%%
 flowchart LR
@@ -42,10 +41,13 @@ flowchart LR
     A --> A4[Recibir seguimientos]
 
     ADM --> M1[Gestionar usuarios]
-    ADM --> M2[Gestionar mascotas]
-    ADM --> M3[Aprobar adopciones]
-    ADM --> M4[Programar seguimientos]
-    ADM --> M5[Moderar comentarios]
+    ADM --> M2[Gestionar publicaciones]
+    ADM --> M3[Gestionar mascotas y estados]
+    ADM --> M4[Aprobar / rechazar adopciones]
+    ADM --> M5[Programar seguimientos]
+    ADM --> M6[Moderar comentarios]
+    ADM --> M7[Comunicarse con usuarios]
+    ADM --> M8[Ver métricas y dashboard]
 ```
 
 ---
