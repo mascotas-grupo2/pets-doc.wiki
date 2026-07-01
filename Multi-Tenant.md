@@ -19,7 +19,7 @@ El multi-tenant incorpora el rol **superadmin** por encima del administrador de 
 | :--- | :--- | :--- |
 | **Usuario** | — | Publicar mascotas, comentar, contactar refugios. |
 | **Administrador (de refugio)** | Su refugio + reportes públicos | Gestionar las mascotas, adopciones, seguimientos y personas **de su refugio**. |
-| **Superadmin** | Toda la plataforma | Crear/editar refugios (ABM) e **inspeccionar cualquier refugio** mediante un selector. |
+| **Superadmin** | Gestión de la plataforma | **Solo** las secciones **Personas** y **Refugios**: ABM de refugios y gestión de usuarios. No accede a las vistas operativas de los refugios (dashboard, mascotas, adopciones, etc.). |
 
 ```mermaid
 %%{init: {'theme':'default'}}%%
@@ -28,9 +28,8 @@ flowchart LR
     ADM[Administrador de refugio]
     U[Usuario]
 
-    SA --> S1[ABM de refugios]
-    SA --> S2["Ver datos de cualquier refugio (picker)"]
-    SA --> S3["Vista agregada (todos los refugios)"]
+    SA --> S1["ABM de refugios"]
+    SA --> S2["Gestión de personas / usuarios"]
 
     ADM --> A1["Gestionar SOLO su refugio"]
     ADM --> A2["Ver reportes públicos (perdidos/encontrados)"]
@@ -109,24 +108,20 @@ La regla central vive en `pets-backend/src/lib/tenant.ts`. Toda consulta de admi
 | `scopedUserIds(user)` | IDs de los usuarios "del refugio": *staff* + adoptantes que postularon a sus mascotas. |
 | `stampRefugioIfManaged(pet, user)` | Al crear/gestionar una mascota en estado gestionado, le estampa el `refugioId` del admin. |
 
-### Dos niveles de visibilidad
+### Niveles de visibilidad
 
 ```mermaid
 %%{init: {'theme':'default'}}%%
 flowchart TD
     Q{¿Quién consulta?}
-    Q -->|Superadmin sin selección| ALL["Ve TODO (agregado)"]
-    Q -->|Superadmin con refugio elegido| ONE["Ve ese refugio (como si fuera admin de él)"]
+    Q -->|Superadmin| ALL["Sin scope (gestiona la plataforma:<br/>Personas y Refugios)"]
     Q -->|Admin de refugio| SCOPE["Su refugio + reportes públicos (refugioId NULL)"]
 ```
 
 - **Mascotas** usan *visibilidad* (propio refugio **OR** público), porque los perdidos/encontrados son comunitarios.
 - **Adopciones, seguimientos, actividad** usan *scope estricto* (solo el refugio propio).
+- **Superadmin:** `tenantScope` lo deja sin scope. En la práctica solo consulta la sección Personas (usuarios de toda la plataforma); no accede a las vistas operativas de los refugios.
 - Las **mutaciones** (aprobar, rechazar, etc.) mantienen la convención existente del proyecto: la aislación se aplica en la capa de lectura/listado.
-
-### Superadmin "mirando" un refugio
-
-El superadmin puede inspeccionar un refugio puntual sin dejar de ser superadmin. Al elegir un refugio en el picker, el frontend envía `?refugioId=<id>`; el backend lo adjunta como `viewRefugioId` en el `AuthUser` y `tenantScope` lo trata como admin de ese refugio **solo para esa request**. Sin selección, el superadmin ve el agregado de todos.
 
 ---
 
@@ -148,8 +143,9 @@ Además del scoping de aplicación, existe una capa RLS en PostgreSQL (migració
 ## 6. Autenticación y endpoints
 
 - El **JWT** incluye el claim `refugio_id`, del que se deriva el `refugioId` del `AuthUser`.
-- `requireRefugioAdmin` habilita a **admin y superadmin** (el superadmin queda sin scope, o scopeado si mandó `?refugioId`).
-- `requireSuperadmin` protege el ABM de refugios.
+- `requireRefugioAdmin` (vistas operativas: dashboard, mascotas, adopciones, etc.) → **solo admin de refugio**.
+- `requireAdmin` (Personas / gestión de usuarios) → **admin y superadmin**.
+- `requireSuperadmin` → ABM de refugios.
 
 | Método | Ruta | Acceso |
 | :--- | :--- | :--- |
@@ -164,9 +160,8 @@ Además del scoping de aplicación, existe una capa RLS en PostgreSQL (migració
 ## 7. Frontend
 
 - El tipo `User` incorpora `refugioId`; el rol `superadmin` se distingue de `admin`.
-- El **topbar del panel** muestra el nombre del refugio para un admin, y un **selector de refugio** para el superadmin ("Todos los refugios" = vista agregada).
-- Al elegir un refugio, la selección se persiste y un *interceptor* de axios agrega `?refugioId=<id>` a las requests de admin (el backend solo lo respeta para superadmin).
-- El superadmin puede así entrar a cualquier sección (dashboard, mascotas, métricas, etc.) acotada al refugio elegido.
+- El **superadmin solo ve las secciones Personas y Refugios**: el sidebar filtra el resto y el layout del panel lo redirige si intenta entrar por URL a otra sección.
+- El **admin de refugio** ve el nombre de su refugio en el topbar (solo lectura) y todas sus secciones operativas (dashboard, mascotas, adopciones, etc.), acotadas a su refugio por el backend.
 
 ---
 
