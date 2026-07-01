@@ -14,7 +14,7 @@ En la Entrega 2 se identificó la necesidad de este estado y quedó planificado.
 
 **Casos de uso que cubre:**
 - Mascota perdida recuperada por su propietario.
-- Mascota encontrada reclamada por su propietario.
+- Mascota rescatada por el refugio y reclamada por su propietario.
 - Mascota alojada temporalmente en refugio que recupera propietario.
 
 ---
@@ -22,6 +22,7 @@ En la Entrega 2 se identificó la necesidad de este estado y quedó planificado.
 ## 2. Roles
 
 El sistema contempla tres tipos de usuario.
+
 ```mermaid
 %%{init: {'theme':'default'}}%%
 flowchart LR
@@ -65,7 +66,7 @@ flowchart LR
 ### Gestión de mascotas
 
 - Publicación de mascotas perdidas.
-- Publicación de mascotas encontradas.
+- Avistamientos ("La vi") con mapa y recorrido del animal.
 - Gestión de fotografías.
 - Consulta de publicaciones.
 - **Devuelta al dueño** — cierre de publicación cuando el propietario es identificado.
@@ -180,7 +181,7 @@ flowchart TD
 
     subgraph Mascotas["Gestión de Mascotas"]
         M1[Mascotas perdidas]
-        M2[Mascotas encontradas]
+        M2[Avistamientos 'La vi']
         M3[Mascotas en refugio]
         M4[Mascotas en adopción]
         M5[Devuelta al dueño]
@@ -216,41 +217,42 @@ flowchart TD
 ```mermaid
 %%{init: {'theme':'default'}}%%
 stateDiagram-v2
-    [*] --> Perdida
-    [*] --> Encontrada
+    [*] --> Perdida : un usuario reporta su mascota perdida
+    [*] --> EnRefugio : el refugio registra una mascota rescatada
 
-    Perdida --> Encontrada : hallada
-    Perdida --> EnRefugio : refugio la recibe
-    Perdida --> DevueltaAlDueno : dueño identificado
+    Perdida --> EnRefugio : el refugio la recupera / recibe
+    Perdida --> DevueltaAlDueno : aparece y vuelve con su familia
 
-    Encontrada --> EnRefugio : ingresa al refugio
-    Encontrada --> EnAdopcion : disponible directamente
-    Encontrada --> DevueltaAlDueno : dueño la reclama
-
-    EnRefugio --> EnAdopcion : apta para adopción
-    EnRefugio --> DevueltaAlDueno : dueño identificado
+    EnRefugio --> EnAdopcion : apta para adopción (se republica)
+    EnRefugio --> DevueltaAlDueno : el dueño la reclama
 
     EnAdopcion --> Adoptada : adopción aprobada
-    EnAdopcion --> DevueltaAlDueno : dueño la reclama
+    EnAdopcion --> DevueltaAlDueno : el dueño la reclama
 
-    Adoptada --> Seguimiento : seguimiento post-adopción
-    Adoptada --> EnRefugio : reingreso excepcional
+    Adoptada --> [*] : seguimiento post-adopción
 
     DevueltaAlDueno : Devuelta al dueño
-    EnRefugio : En refugio
+    EnRefugio : En refugio (publicación en pausa)
     EnAdopcion : En adopción
+
+    note right of Perdida
+        Los avistamientos ("La vi") aportan pistas
+        y arman el recorrido del animal, pero NO
+        cambian el estado de la publicación.
+    end note
 ```
+
+> **Nota sobre "Encontrada".** En la Entrega 3 se eliminó el estado público **"Encontrada"**: la información de "alguien la vio" pasó a resolverse con los **avistamientos** (botón **"La vi"**), que notifican al dueño y al refugio y arman el recorrido del animal. Cuando el refugio recupera a la mascota, la publicación pasa a **"En refugio"** y queda **en pausa** (fuera del listado público) hasta que se republica **"En adopción"**.
 
 ### Tabla de estados
 
-| Estado            | Descripción                                                            |
-| ----------------- | ---------------------------------------------------------------------- |
-| Perdida           | Reportada por su dueño como desaparecida                               |
-| Encontrada        | Hallada por un usuario, sin dueño identificado aún                     |
-| En refugio        | Bajo cuidado del refugio                                               |
-| En adopción       | Disponible para recibir solicitudes                                    |
-| Adoptada          | Asignada a un adoptante aprobado                                       |
-| Devuelta al dueño | Dueño identificado, publicación cerrada ✅ _Implementado en Entrega 3_ |
+| Estado            | Descripción                                                                                                                              |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Perdida           | Reportada por su dueño como desaparecida. Recibe avistamientos ("La vi") de la comunidad.                                               |
+| En refugio        | Recuperada y bajo cuidado del refugio (engloba _en tránsito_ y _en tratamiento médico_). **La publicación queda en pausa**, oculta del público, mientras se trata al animal. |
+| En adopción       | Apta y **republicada**: vuelve a ser pública para recibir solicitudes de adopción.                                                      |
+| Adoptada          | Asignada a un adoptante aprobado; inicia el seguimiento post-adopción.                                                                  |
+| Devuelta al dueño | Dueño identificado, publicación cerrada ✅ _Implementado en Entrega 3_                                                                  |
 
 ---
 
@@ -264,11 +266,13 @@ flowchart TD
     %% ═══════════════════════════════════════════════
     %% FASE 1: PUBLICACIÓN E INGRESO AL REFUGIO
     %% ═══════════════════════════════════════════════
-    subgraph Fase1["Fase 1: Publicación e ingreso"]
-        A[Usuario publica mascota\ncomo Perdida o Encontrada] --> B[Mascota visible en el sistema]
-        B --> C{¿La mascota\nnecesita refugio?}
-        C -->|Sí| D[Refugio recibe la mascota\nEstado → En refugio]
-        C -->|No, ya tiene dueño| E[Devuelta al dueño\nFin del flujo]
+    subgraph Fase1["Fase 1: Publicación, avistamientos e ingreso"]
+        A[Usuario publica su mascota\ncomo Perdida] --> B[Visible en el listado público]
+        B --> B2["La comunidad reporta avistamientos\ncon el botón 'La vi' (con mapa)\n→ notifica al dueño y al refugio\n→ arma el recorrido del animal"]
+        B2 --> C{¿El refugio\nla recupera?}
+        C -->|Sí| D[Ingresa al refugio\nEstado → En refugio\nPublicación EN PAUSA]
+        C -->|Apareció y vuelve\ncon su familia| E[Devuelta al dueño\nFin del flujo]
+        AA0[El refugio también puede\nregistrar una mascota rescatada\ndirectamente como En refugio] --> D
     end
 
     %% ═══════════════════════════════════════════════
@@ -278,7 +282,7 @@ flowchart TD
         D --> F[Evaluación veterinaria inicial]
         F --> G[Tratamiento médico\nvacunación · desparasitación\ncastración · curación]
         G --> H{¿Está apta\npara adopción?}
-        H -->|Sí| I[Estado → En adopción]
+        H -->|Sí| I[Estado → En adopción\nSe republica: vuelve al público]
         H -->|No| J[Continúa en refugio\ncon tratamiento]
         J --> G
     end
@@ -306,19 +310,19 @@ flowchart TD
         T --> K
 
         R --> U[Programar seguimiento\npost-adopción]
-        U --> V[Seguimiento 1:\nVisita de control\na los 15 días]
+        U --> V[Seguimiento 1:\nVisita de control\na los 7 días]
         V --> W{¿Todo bien?}
-        W -->|Sí| X[Seguimiento 2:\nVisita de control\na los 30 días]
+        W -->|Sí| X[Seguimiento 2:\nVisita de control\na los 30 días de la adopción]
         W -->|No| Y[Refugio interviene\n· asesoramiento\n· apoyo]
         Y --> X
         X --> Z{¿Todo bien?}
-        Z -->|Sí| AA[Seguimiento 3:\nVisita de control\na los 60 días]
+        Z -->|Sí| AA[Seguimiento 3:\nVisita de control\na los 90 días]
         Z -->|No| AB[Refugio interviene\n· asesoramiento\n· apoyo]
         AB --> AA
         AA --> AC{¿Todo bien?}
         AC -->|Sí| AD[✅ Proceso completado\nMascota adoptada exitosamente\nSeguimientos finalizados]
-        AC -->|No| AE[Refugio evalúa\nreingreso excepcional]
-        AE --> AF[Estado → En refugio\nFin del seguimiento]
+        AC -->|No| AE[Refugio interviene\ny da apoyo al adoptante]
+        AE --> AC
     end
 
     %% Estilos
@@ -339,17 +343,15 @@ flowchart TD
 
 | Fase | Paso | Descripción |
 | :--- | :--- | :--- |
-| **1** | Publicación | Un usuario publica una mascota como perdida o encontrada. |
-| **1** | Ingreso al refugio | Si la mascota necesita refugio, ingresa al sistema como "En refugio". Si el dueño ya fue identificado, se cierra como "Devuelta al dueño". |
-| **2** | Tratamiento médico | El refugio evalúa a la mascota, aplica tratamientos necesarios (vacunación, castración, etc.) y determina si está apta para adopción. |
-| **2** | Apta para adopción | Una vez saludable, la mascota pasa a estado "En adopción". |
-| **3** | Solicitud | Un usuario interesado completa el formulario de solicitud de adopción. |
+| **1** | Publicación | Un usuario publica su mascota como **perdida**. La comunidad puede reportar **avistamientos** ("La vi", con mapa) que notifican al dueño y al refugio y arman el recorrido del animal, sin cambiar el estado. |
+| **1** | Ingreso al refugio | Cuando el refugio recupera a la mascota, pasa a **"En refugio"** y la publicación **queda en pausa** (fuera del listado público). El refugio también puede registrar una mascota rescatada directamente como "En refugio". Si aparece el dueño, se cierra como **"Devuelta al dueño"**. |
+| **2** | Tratamiento médico | En pausa, el refugio evalúa a la mascota y aplica los tratamientos necesarios (vacunación, castración, etc.). Los sub-estados _en tránsito_ y _en tratamiento médico_ también quedan fuera del público. |
+| **2** | Apta para adopción | Una vez saludable, la mascota pasa a **"En adopción"** y **se republica** (vuelve a ser visible). |
+| **3** | Solicitud | Un usuario interesado completa el formulario de solicitud de adopción y pasa a ser **adoptante**. |
 | **3** | Chat | Se habilita un chat entre el adoptante y el refugio para coordinar detalles. |
-| **3** | Aprobación | El refugio evalúa la solicitud y la compatibilidad. Si es aprobada, la mascota pasa a "Adoptada". Si es rechazada, vuelve a "En adopción". |
-| **4** | Seguimiento 1 | Visita de control a los 15 días. Si hay problemas, el refugio interviene con asesoramiento. |
-| **4** | Seguimiento 2 | Visita de control a los 30 días. Misma dinámica. |
-| **4** | Seguimiento 3 | Visita de control a los 60 días. Si todo está bien, el proceso se da por completado. Si hay problemas, se evalúa un reingreso excepcional al refugio. |
-| **4** | Finalización | La mascota es adoptada exitosamente y los seguimientos se cierran. |
+| **3** | Aprobación | El refugio evalúa la solicitud y la compatibilidad. Si es aprobada, la mascota pasa a **"Adoptada"**. Si es rechazada, la publicación **vuelve a "En adopción"**. |
+| **4** | Seguimientos | Al aprobarse la adopción se programan automáticamente **3 seguimientos** post-adopción (a los **7, 30 y 90 días**). Si en alguno se detectan problemas, el refugio interviene con asesoramiento y apoyo. |
+| **4** | Finalización | Con los seguimientos completados, la adopción se da por exitosa y el proceso se cierra. |
 
 ---
 
