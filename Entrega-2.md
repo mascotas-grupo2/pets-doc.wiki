@@ -219,7 +219,7 @@ stateDiagram-v2
 | En refugio        | Bajo cuidado del refugio                                               |
 | En adopción       | Disponible para recibir solicitudes                                    |
 | Adoptada          | Asignada a un adoptante aprobado                                       |
-| Devuelta al dueño | Dueño identificado, publicación cerrada _(planificado para Entrega 3)_ |
+| Devuelta al dueño | Dueño identificado, publicación cerrada _(implementado en Entrega 3)_ |
 
 ---
 

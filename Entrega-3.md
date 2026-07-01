@@ -1,0 +1,422 @@
+# 🚀 Entrega 3
+
+## 1. Novedades respecto a la Entrega 2
+
+### Estado "Devuelta al dueño" — Implementado
+
+En la Entrega 2 se identificó la necesidad de este estado y quedó planificado. En esta entrega se completa su implementación.
+
+**Comportamiento al activar el estado:**
+- Cierra la publicación.
+- Cancela procesos de adopción abiertos.
+- Cancela seguimientos pendientes relacionados con adopción.
+- Conserva el historial completo.
+
+**Casos de uso que cubre:**
+- Mascota perdida recuperada por su propietario.
+- Mascota encontrada reclamada por su propietario.
+- Mascota alojada temporalmente en refugio que recupera propietario.
+
+---
+
+## 2. Roles
+
+El sistema contempla tres tipos de usuario.
+
+```mermaid
+%%{init: {'theme':'default'}}%%
+flowchart LR
+    U[Usuario]
+    A[Adoptante]
+    ADM[Administrador]
+
+    U -->|solicita adopción| A
+
+    U --> U1[Publicar mascotas]
+    U --> U2[Comentar publicaciones]
+    U --> U3[Comunicarse con administradores]
+
+    A --> A1[Todo lo de Usuario]
+    A --> A2[Completar solicitudes de adopción]
+    A --> A3[Participar en evaluaciones]
+    A --> A4[Recibir seguimientos]
+
+    ADM --> M1[Gestionar usuarios]
+    ADM --> M2[Gestionar mascotas]
+    ADM --> M3[Aprobar adopciones]
+    ADM --> M4[Programar seguimientos]
+    ADM --> M5[Moderar comentarios]
+```
+
+---
+
+## 3. Funcionalidades implementadas
+
+### Gestión de usuarios
+
+- Registro.
+- Inicio de sesión.
+- Recuperación de contraseña.
+- Gestión de perfil.
+- Roles.
+
+### Gestión de mascotas
+
+- Publicación de mascotas perdidas.
+- Publicación de mascotas encontradas.
+- Gestión de fotografías.
+- Consulta de publicaciones.
+- **Devuelta al dueño** — cierre de publicación cuando el propietario es identificado.
+
+### Gestión de adopciones
+
+- Solicitud de adopción.
+- Evaluación administrativa.
+- Cálculo de compatibilidad.
+- Aprobación o rechazo.
+- **Chat entre adoptante y refugio** durante el proceso de adopción.
+- **Seguimiento post-adopción** con múltiples visitas programadas.
+
+### Gestión de comentarios
+
+- Publicación de comentarios.
+- Moderación por parte del creador de la publicación.
+
+### Gestión de seguimientos
+
+- Programación de visitas.
+- Programación de entrevistas.
+- Programación de controles.
+- **Seguimiento post-adopción** con visitas de control.
+
+---
+
+## 4. Modelo de datos
+
+Entidades principales: `User`, `Pet`, `Adoption`, `Followup`, `Comment`, `Message`, `Notification`, `CatalogValue`.
+
+```mermaid
+%%{init: {'theme':'dark'}}%%
+erDiagram
+    USER ||--o{ PET : publica
+    USER ||--o{ ADOPTION : solicita
+    USER ||--o{ COMMENT : escribe
+    USER ||--o{ FOLLOWUP : participa
+    USER ||--o{ MESSAGE : envía
+
+    PET ||--o{ COMMENT : recibe
+    PET ||--o{ FOLLOWUP : genera
+    PET ||--o{ ADOPTION : recibe
+
+    ADOPTION ||--o{ FOLLOWUP : genera
+
+    USER {
+        int id PK
+        string name
+        string email
+        int roleId
+        bool adopter
+        int statusId
+    }
+
+    PET {
+        uuid id PK
+        int userId FK
+        int statusId
+        int animalTypeId
+        int reportStatusId
+    }
+
+    ADOPTION {
+        int id PK
+        int userId FK
+        uuid petId FK
+        int statusId
+        float compatibilityScore
+    }
+
+    FOLLOWUP {
+        int id PK
+        uuid petId FK
+        int userId FK
+        int typeId
+        int statusId
+    }
+
+    COMMENT {
+        uuid id PK
+        uuid petId FK
+        int userId FK
+        bool approved
+    }
+
+    MESSAGE {
+        int id PK
+        int senderId FK
+        int receiverId FK
+        int statusId
+    }
+```
+
+---
+
+## 5. Arquitectura lógica
+
+La aplicación está organizada en cuatro dominios principales.
+
+```mermaid
+%%{init: {'theme':'default'}}%%
+flowchart TD
+    subgraph Usuarios["Gestión de Usuarios"]
+        U1[Registro]
+        U2[Login]
+        U3[Roles]
+        U4[Perfil]
+        U5[Recuperación de contraseña]
+        UE["Entidad: User"]
+    end
+
+    subgraph Mascotas["Gestión de Mascotas"]
+        M1[Mascotas perdidas]
+        M2[Mascotas encontradas]
+        M3[Mascotas en refugio]
+        M4[Mascotas en adopción]
+        M5[Devuelta al dueño]
+        ME["Entidad: Pet"]
+    end
+
+    subgraph Adopciones["Gestión de Adopciones"]
+        A1[Solicitudes]
+        A2[Compatibilidad]
+        A3[Evaluaciones]
+        A4[Decisiones administrativas]
+        A5[Chat adoptante-refugio]
+        AE["Entidad: Adoption"]
+    end
+
+    subgraph Seguimientos["Gestión de Seguimientos"]
+        S1[Visitas]
+        S2[Entrevistas]
+        S3[Llamados]
+        S4[Controles post adopción]
+        SE["Entidad: Followup"]
+    end
+
+    Usuarios --> Mascotas
+    Mascotas --> Adopciones
+    Adopciones --> Seguimientos
+```
+
+---
+
+## 6. Ciclo de vida de una mascota
+
+```mermaid
+%%{init: {'theme':'default'}}%%
+stateDiagram-v2
+    [*] --> Perdida
+    [*] --> Encontrada
+
+    Perdida --> Encontrada : hallada
+    Perdida --> EnRefugio : refugio la recibe
+    Perdida --> DevueltaAlDueno : dueño identificado
+
+    Encontrada --> EnRefugio : ingresa al refugio
+    Encontrada --> EnAdopcion : disponible directamente
+    Encontrada --> DevueltaAlDueno : dueño la reclama
+
+    EnRefugio --> EnAdopcion : apta para adopción
+    EnRefugio --> DevueltaAlDueno : dueño identificado
+
+    EnAdopcion --> Adoptada : adopción aprobada
+    EnAdopcion --> DevueltaAlDueno : dueño la reclama
+
+    Adoptada --> Seguimiento : seguimiento post-adopción
+    Adoptada --> EnRefugio : reingreso excepcional
+
+    DevueltaAlDueno : Devuelta al dueño
+    EnRefugio : En refugio
+    EnAdopcion : En adopción
+```
+
+### Tabla de estados
+
+| Estado            | Descripción                                                            |
+| ----------------- | ---------------------------------------------------------------------- |
+| Perdida           | Reportada por su dueño como desaparecida                               |
+| Encontrada        | Hallada por un usuario, sin dueño identificado aún                     |
+| En refugio        | Bajo cuidado del refugio                                               |
+| En adopción       | Disponible para recibir solicitudes                                    |
+| Adoptada          | Asignada a un adoptante aprobado                                       |
+| Devuelta al dueño | Dueño identificado, publicación cerrada ✅ _Implementado en Entrega 3_ |
+
+---
+
+## 7. Flujo completo: desde la publicación hasta la adopción con seguimiento
+
+Este diagrama representa el caso de uso más complejo del sistema, cubriendo el ciclo de vida completo de una mascota desde que es publicada hasta que es adoptada con seguimiento post-adopción.
+
+```mermaid
+%%{init: {'theme':'neutral'}}%%
+flowchart TD
+    %% ═══════════════════════════════════════════════
+    %% FASE 1: PUBLICACIÓN E INGRESO AL REFUGIO
+    %% ═══════════════════════════════════════════════
+    subgraph Fase1["Fase 1: Publicación e ingreso"]
+        A[Usuario publica mascota\ncomo Perdida o Encontrada] --> B[Mascota visible en el sistema]
+        B --> C{¿La mascota\nnecesita refugio?}
+        C -->|Sí| D[Refugio recibe la mascota\nEstado → En refugio]
+        C -->|No, ya tiene dueño| E[Devuelta al dueño\nFin del flujo]
+    end
+
+    %% ═══════════════════════════════════════════════
+    %% FASE 2: TRATAMIENTO MÉDICO
+    %% ═══════════════════════════════════════════════
+    subgraph Fase2["Fase 2: Tratamiento médico"]
+        D --> F[Evaluación veterinaria inicial]
+        F --> G[Tratamiento médico\nvacunación · desparasitación\ncastración · curación]
+        G --> H{¿Está apta\npara adopción?}
+        H -->|Sí| I[Estado → En adopción]
+        H -->|No| J[Continúa en refugio\ncon tratamiento]
+        J --> G
+    end
+
+    %% ═══════════════════════════════════════════════
+    %% FASE 3: SOLICITUD Y APROBACIÓN
+    %% ═══════════════════════════════════════════════
+    subgraph Fase3["Fase 3: Solicitud y aprobación"]
+        I --> K[Usuario interesado ve la mascota]
+        K --> L[Usuario completa formulario\nde solicitud de adopción]
+        L --> M[Solicitud creada → Pendiente]
+        M --> N[Usuario pasa a estado Adoptante]
+        N --> O[Inicia chat entre\nadoptante y refugio]
+        O --> P[Refugio evalúa solicitud\ny compatibilidad]
+        P --> Q{¿Aprueba?}
+    end
+
+    %% ═══════════════════════════════════════════════
+    %% FASE 4: SEGUIMIENTO POST-ADOPCIÓN
+    %% ═══════════════════════════════════════════════
+    subgraph Fase4["Fase 4: Seguimiento post-adopción"]
+        Q -->|Sí| R[Adopción aprobada\nEstado → Adoptada]
+        Q -->|No| S[Solicitud rechazada]
+        S --> T[Mascota vuelve a\nEstado → En adopción]
+        T --> K
+
+        R --> U[Programar seguimiento\npost-adopción]
+        U --> V[Seguimiento 1:\nVisita de control\na los 15 días]
+        V --> W{¿Todo bien?}
+        W -->|Sí| X[Seguimiento 2:\nVisita de control\na los 30 días]
+        W -->|No| Y[Refugio interviene\n· asesoramiento\n· apoyo]
+        Y --> X
+        X --> Z{¿Todo bien?}
+        Z -->|Sí| AA[Seguimiento 3:\nVisita de control\na los 60 días]
+        Z -->|No| AB[Refugio interviene\n· asesoramiento\n· apoyo]
+        AB --> AA
+        AA --> AC{¿Todo bien?}
+        AC -->|Sí| AD[✅ Proceso completado\nMascota adoptada exitosamente\nSeguimientos finalizados]
+        AC -->|No| AE[Refugio evalúa\nreingreso excepcional]
+        AE --> AF[Estado → En refugio\nFin del seguimiento]
+    end
+
+    %% Estilos
+    style A fill:#e1f5fe,stroke:#01579b
+    style D fill:#fff3e0,stroke:#e65100
+    style F fill:#fce4ec,stroke:#b71c1c
+    style G fill:#fce4ec,stroke:#b71c1c
+    style I fill:#e8f5e9,stroke:#1b5e20
+    style L fill:#e1f5fe,stroke:#01579b
+    style O fill:#f3e5f5,stroke:#4a148c
+    style R fill:#e8f5e9,stroke:#1b5e20
+    style AD fill:#e8f5e9,stroke:#1b5e20,color:#1b5e20
+    style S fill:#ffebee,stroke:#b71c1c
+    style E fill:#fff9c4,stroke:#f57f17
+```
+
+### Descripción del flujo
+
+| Fase | Paso | Descripción |
+| :--- | :--- | :--- |
+| **1** | Publicación | Un usuario publica una mascota como perdida o encontrada. |
+| **1** | Ingreso al refugio | Si la mascota necesita refugio, ingresa al sistema como "En refugio". Si el dueño ya fue identificado, se cierra como "Devuelta al dueño". |
+| **2** | Tratamiento médico | El refugio evalúa a la mascota, aplica tratamientos necesarios (vacunación, castración, etc.) y determina si está apta para adopción. |
+| **2** | Apta para adopción | Una vez saludable, la mascota pasa a estado "En adopción". |
+| **3** | Solicitud | Un usuario interesado completa el formulario de solicitud de adopción. |
+| **3** | Chat | Se habilita un chat entre el adoptante y el refugio para coordinar detalles. |
+| **3** | Aprobación | El refugio evalúa la solicitud y la compatibilidad. Si es aprobada, la mascota pasa a "Adoptada". Si es rechazada, vuelve a "En adopción". |
+| **4** | Seguimiento 1 | Visita de control a los 15 días. Si hay problemas, el refugio interviene con asesoramiento. |
+| **4** | Seguimiento 2 | Visita de control a los 30 días. Misma dinámica. |
+| **4** | Seguimiento 3 | Visita de control a los 60 días. Si todo está bien, el proceso se da por completado. Si hay problemas, se evalúa un reingreso excepcional al refugio. |
+| **4** | Finalización | La mascota es adoptada exitosamente y los seguimientos se cierran. |
+
+---
+
+## 8. Flujo de solicitud de adopción
+
+```mermaid
+%%{init: {'theme':'dark'}}%%
+flowchart TD
+    A[Usuario completa formulario] --> B[Registro Adoption creado]
+    B --> C[Usuario pasa a estado Adoptante]
+    C --> D[Revisión administrativa]
+    D --> E[Contacto inicial con adoptante\nChat habilitado]
+    E --> F[Seguimientos programados\nvisitas · entrevistas · llamados]
+    F --> G{Decisión del refugio}
+
+    G -->|Aprobada| H[Adopción concretada]
+    H --> I[Seguimientos post-adopción]
+
+    G -->|Rechazada| J[Solicitud rechazada]
+    J --> K[Mascota vuelve a En adopción]
+```
+
+### Estados de adopción
+
+| Código | Estado    | Descripción                       |
+| ------ | --------- | --------------------------------- |
+| 1201   | ADOPCION  | Adopción completada               |
+| 1202   | TRANSITO  | En evaluación o tránsito temporal |
+| 1203   | CANCELADO | Cancelada por adoptante o refugio |
+| 1204   | RECHAZADA | Rechazada por el refugio          |
+| 1205   | PENDIENTE | En espera de validación           |
+
+---
+
+## 9. Flujo de comentarios
+
+```mermaid
+%%{init: {'theme':'dark'}}%%
+flowchart TD
+    A[Usuario comenta] --> B[Comentario pendiente]
+    B --> C[Revisión del creador de la publicación]
+
+    C -->|Aprueba| D[Comentario visible]
+    C -->|Rechaza| E[Comentario oculto]
+```
+
+---
+
+## 10. Estado actual del proyecto
+
+| Módulo                     | Estado                     |
+| -------------------------- | -------------------------- |
+| Gestión de usuarios        | ✅ Implementado            |
+| Gestión de mascotas        | ✅ Implementado            |
+| Gestión de adopciones      | ✅ Implementado            |
+| Gestión de comentarios     | ✅ Implementado            |
+| Gestión de seguimientos    | ✅ Implementado            |
+| Estado "Devuelta al dueño" | ✅ Implementado            |
+| Chat adoptante-refugio     | ✅ Implementado            |
+| Seguimiento post-adopción  | ✅ Implementado            |
+
+---
+
+## 11. Conclusiones
+
+En esta entrega se completó el ciclo de vida completo de las mascotas con la incorporación del estado "Devuelta al dueño" y se documentó el flujo integral desde la publicación hasta la adopción con seguimiento post-adopción.
+
+El sistema cubre ahora todos los estados posibles de una mascota y los procesos asociados: publicación, ingreso al refugio, tratamiento médico, adopción con solicitud y chat, seguimiento con visitas de control, y finalización exitosa o reingreso excepcional.
+
+---
+
+_← [Entrega 2](Entrega-2) | [Home](Home)_
