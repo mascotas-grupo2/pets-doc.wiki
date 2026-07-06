@@ -306,19 +306,16 @@ flowchart TD
     %% FASE 4: SEGUIMIENTO POST-ADOPCIÓN
     %% ═══════════════════════════════════════════════
     subgraph Fase4["Fase 4: Aceptación y seguimiento post-adopción"]
-        Q -->|Sí · checklist completo| R[Aceptada con seguimiento\nSe agendan 3 seguimientos]
+        Q -->|Sí · checklist completo| R[Aceptada con seguimiento\nPublicación SUSPENDIDA\nSe agendan 3 seguimientos]
         Q -->|Descarta / no es para\neste adoptante| S[Descartada\nSe cancelan los seguimientos]
-        S --> T[La mascota vuelve al refugio\nEstado → En adopción]
+        S --> T[La mascota vuelve al público\nEstado → En adopción]
         T --> K
 
-        R --> R2[Aceptada\nEstado mascota → Adoptada]
-        R2 --> V[Seguimientos post-adopción\nvisitas de control a los 7, 30 y 90 días]
-        V --> W{¿Todo bien\nen cada visita?}
-        W -->|Sí| AD[✅ Proceso completado\nMascota adoptada exitosamente\nSeguimientos finalizados]
-        W -->|No| Y[Refugio interviene\nasesoramiento · apoyo]
-        Y --> YR{¿Se resuelve?}
-        YR -->|Sí| V
-        YR -->|No · la mascota se devuelve| T
+        R --> V[Seguimientos post-adopción\nvisitas de control a los 7, 30 y 90 días]
+        V --> W{¿Cada seguimiento\nsale bien?}
+        W -->|Se completan los 3| R2[Aceptada\nEstado mascota → Adoptada\nPublicación cerrada]
+        R2 --> AD[✅ Proceso completado\nMascota adoptada exitosamente]
+        W -->|Se rechaza un seguimiento| S
     end
 
     %% Estilos
@@ -346,9 +343,9 @@ flowchart TD
 | **3** | Solicitud | Un usuario interesado completa el formulario de solicitud de adopción y pasa a ser **adoptante**. |
 | **3** | Chat | Se habilita un chat entre el adoptante y el refugio para coordinar detalles. |
 | **3** | Evaluación (máquina de estados) | La solicitud avanza de forma **incremental**: _Nueva_ → _En evaluación_ → _Entrevista pendiente_ (con checklist mínimo, la publicación queda **reservada**) → _Aceptada con seguimiento_ (checklist completo) → _Aceptada_. En cualquier punto puede pasar a _Descartada_ y la mascota **vuelve a "En adopción"**. Detalle en la [sección 8](#8-flujo-de-solicitud-de-adopción-máquina-de-estados). |
-| **4** | Seguimientos | Al pasar a **"Aceptada con seguimiento"** se agendan automáticamente **3 seguimientos** post-adopción (a los **7, 30 y 90 días**), con el **admin como responsable** y el **usuario como adoptante**. Al concretarse (**"Aceptada"**) la mascota pasa a **Adoptada**. Si en algún seguimiento se detectan problemas, el refugio interviene con asesoramiento y apoyo. |
-| **4** | Vuelta atrás | Si estando en **"Aceptada con seguimiento"** el admin considera que la mascota **no es para ese adoptante**, la descarta: se **cancelan los seguimientos** y la mascota **vuelve al refugio → "En adopción"**. Lo mismo si en el seguimiento post-adopción el problema no se resuelve y la mascota se devuelve. |
-| **4** | Finalización | Con los seguimientos completados, la adopción se da por exitosa y el proceso se cierra. |
+| **4** | Seguimientos | Al pasar a **"Aceptada con seguimiento"** la **publicación queda suspendida** y se agendan automáticamente **3 seguimientos** post-adopción (a los **7, 30 y 90 días**), con el **admin como responsable** y el **usuario como adoptante**. |
+| **4** | Finalización | **Al completar los 3 seguimientos**, la solicitud pasa automáticamente a **"Aceptada"**: la mascota queda **Adoptada** y la publicación se cierra. |
+| **4** | Vuelta atrás | Si estando en **"Aceptada con seguimiento"** el admin considera que la mascota **no es para ese adoptante** —descartando la solicitud o **rechazando un seguimiento**—, la solicitud pasa a **Descartada**: se **cancelan los seguimientos** y la **publicación se re-activa** ("En adopción"), quedando disponible para otro adoptante. |
 
 ---
 
@@ -363,20 +360,20 @@ stateDiagram-v2
     Nueva --> EnEvaluacion : el refugio toma la solicitud
     EnEvaluacion --> EntrevistaPendiente : checklist mínimo (identidad + vivienda)
     EntrevistaPendiente --> AceptadaConSeguimiento : checklist completo (5 ítems)
-    AceptadaConSeguimiento --> Aceptada : se concreta la entrega
+    AceptadaConSeguimiento --> Aceptada : al completar los 3 seguimientos
     Aceptada --> [*]
 
     Nueva --> Descartada
     EnEvaluacion --> Descartada
     EntrevistaPendiente --> Descartada
-    AceptadaConSeguimiento --> Descartada
+    AceptadaConSeguimiento --> Descartada : descartar o rechazar un seguimiento
     Descartada --> [*]
 
     Nueva : Nueva (el usuario pasa a Adoptante y se habilita el chat)
     EnEvaluacion : En evaluación
     EntrevistaPendiente : Entrevista pendiente — la publicación queda RESERVADA
-    AceptadaConSeguimiento : Aceptada con seguimiento — se agendan 3 seguimientos (7/30/90 días)
-    Aceptada : Aceptada — la mascota pasa a ADOPTADA
+    AceptadaConSeguimiento : Aceptada con seguimiento — publicación SUSPENDIDA · se agendan 3 seguimientos (7/30/90 días)
+    Aceptada : Aceptada — al completar los 3 seguimientos · la mascota pasa a ADOPTADA
     Descartada : Descartada — si reservaba la mascota, vuelve a En adopción
 ```
 
@@ -387,13 +384,15 @@ stateDiagram-v2
 | 1201 | **Nueva** | Solicitud recién enviada. El usuario pasa a _Adoptante_ y se habilita el chat con el refugio. | — |
 | 1202 | **En evaluación** | El refugio revisa la solicitud y la compatibilidad. | — |
 | 1203 | **Entrevista pendiente** | Se coordina la entrevista. Requiere el **checklist mínimo** (identidad + vivienda). | La publicación queda **reservada** (oculta del público). |
-| 1204 | **Aceptada con seguimiento** | Aprobada con plan de seguimiento. Requiere el **checklist completo** (5 ítems). | Se agendan automáticamente **3 seguimientos** (7, 30 y 90 días). |
-| 1205 | **Aceptada** | Adopción concretada / entrega realizada. | La mascota pasa a **Adoptada**. |
-| 1206 | **Descartada** | Rechazada o cancelada por el refugio. | Si tenía la mascota reservada, **vuelve a "En adopción"**. |
+| 1204 | **Aceptada con seguimiento** | Aprobada con plan de seguimiento. Requiere el **checklist completo** (5 ítems). | Se agendan automáticamente **3 seguimientos** (7, 30 y 90 días) y la **publicación queda suspendida** mientras corren. |
+| 1205 | **Aceptada** | Adopción concretada: se alcanza **automáticamente al completar los 3 seguimientos**. | La mascota pasa a **Adoptada** y la publicación se cierra. |
+| 1206 | **Descartada** | Rechazada o cancelada por el refugio (a mano o al **rechazar un seguimiento**). | Si tenía la mascota reservada, **vuelve a "En adopción"** y se cancelan los seguimientos pendientes. |
 
 > **Checklist de evaluación del adoptante** (orden fijo): verificó identidad · consultó sobre vivienda · evaluó experiencia previa · revisó situación familiar · coordinó visita al hogar. Los dos primeros habilitan la **entrevista**; los cinco completos habilitan la **aceptación con seguimiento**.
 >
 > **Responsable vs. adoptante en los seguimientos.** Los 3 seguimientos post-adopción se crean con el **admin del refugio como responsable** y el **usuario como adoptante** (persona interesada): son dos personas distintas, no se confunden.
+>
+> **Cierre y rechazo de los seguimientos.** Mientras corren los 3 seguimientos la publicación queda **suspendida** (no vuelve al público). Cuando se **completan los 3**, la solicitud pasa **automáticamente** a **Aceptada** y la mascota queda **Adoptada** (publicación cerrada). Si en cambio el refugio **rechaza** un seguimiento, la solicitud pasa a **Descartada**: se cancelan los seguimientos restantes y la publicación se **re-activa** ("En adopción"), dejando a la mascota disponible para otro adoptante (el seguimiento queda en estado **Rechazado**).
 
 ---
 
