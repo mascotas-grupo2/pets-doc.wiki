@@ -1,31 +1,21 @@
-# 🏗️ Documento de Arquitectura
+# Documento de Arquitectura
 
 ## 1. Visión General
 
-El sistema utiliza una arquitectura de **tres capas desacopladas**, orquestadas con Docker y expuestas de forma segura mediante un proxy reverso Nginx con HTTPS.
+El sistema se apoya en una arquitectura de **tres capas desacopladas**, orquestadas con Docker y expuestas de forma segura a través de un proxy reverso Nginx con HTTPS. Este desacoplamiento permite que cada capa evolucione de manera independiente y que las responsabilidades queden claramente delimitadas, sin que un cambio en una de ellas obligue a modificar las demás.
 
-```
-Usuario
-   │
-   ▼
-┌───────────────────────────────┐
-│ Nginx Reverse Proxy + HTTPS   │
-│ localdev.me (mkcert)          │
-└──────────────┬────────────────┘
-               │
-    ┌──────────┼──────────┬───────────┐
-    ▼          ▼          ▼           ▼
-
-pets.       backend.    auth.      minio.
-localdev.me localdev.me localdev.me localdev.me
-
-    │          │          │           │
-    ▼          ▼          ▼           ▼
-
- Next.js    Backend     Keycloak    MinIO
-    │
-    ▼
- PostgreSQL
+```mermaid
+flowchart TB
+    U["Usuario"] --> NG["Nginx Reverse Proxy + HTTPS<br/>localdev.me (mkcert)"]
+    NG --> P["pets.localdev.me"]
+    NG --> B["backend.localdev.me"]
+    NG --> A["auth.localdev.me"]
+    NG --> M["minio.localdev.me"]
+    P --> FE["Next.js"]
+    B --> BE["Backend"]
+    A --> KC["Keycloak"]
+    M --> MI["MinIO"]
+    FE --> DB[("PostgreSQL")]
 ```
 
 ---
@@ -49,7 +39,7 @@ localdev.me localdev.me localdev.me localdev.me
 
 ### 3.1 Frontend – Next.js con Proxy Interno
 
-El frontend no expone las URLs del backend al navegador. Implementa un **proxy interno** en `/api/proxy` que actúa como BFF (Backend For Frontend).
+El frontend nunca expone las URLs del backend al navegador. Para lograrlo, implementa un **proxy interno** en `/api/proxy` que actúa como BFF (Backend For Frontend), concentrando en un único punto la comunicación con la API y el manejo de credenciales sensibles.
 
 **Responsabilidades:**
 - Ofuscar las URLs reales del backend ante el cliente.
@@ -60,7 +50,7 @@ El frontend no expone las URLs del backend al navegador. Implementa un **proxy i
 
 ### 3.2 Backend – Node.js + TypeORM
 
-API REST que concentra toda la lógica de negocio.
+Es una API REST que concentra toda la lógica de negocio del dominio y coordina la interacción con los servicios de apoyo, como la base de datos, el almacenamiento de imágenes y el proveedor de identidades.
 
 **Responsabilidades:**
 - Validación y procesamiento de datos de publicaciones de mascotas.
@@ -73,7 +63,7 @@ API REST que concentra toda la lógica de negocio.
 
 ### 3.3 Keycloak 25 – SSO
 
-Gestiona toda la autenticación del sistema mediante el **Authorization Code Flow**.
+Centraliza toda la autenticación del sistema mediante el **Authorization Code Flow**, delegando en un servicio especializado la gestión de identidades y evitando así implementar mecanismos propios de manejo de credenciales.
 
 **Flujo de login:**
 1. El usuario es redirigido a `auth.localdev.me`.
@@ -84,7 +74,7 @@ Gestiona toda la autenticación del sistema mediante el **Authorization Code Flo
 
 ### 3.4 Nginx – Proxy Reverso con SSL
 
-Punto de entrada único al sistema.
+Constituye el punto de entrada único al sistema y, por lo tanto, el lugar donde se resuelven la terminación segura de las conexiones y el enrutamiento hacia cada servicio.
 
 **Responsabilidades:**
 - Terminación SSL con certificados generados por `mkcert`.
@@ -94,7 +84,7 @@ Punto de entrada único al sistema.
 
 ### 3.5 MinIO – Almacenamiento de Imágenes
 
-Almacenamiento de objetos compatible con S3.
+Ofrece un almacenamiento de objetos compatible con S3, pensado para gestionar las imágenes de la plataforma de manera escalable y desacoplada del resto de los servicios.
 
 - Convención de Nombres: Las imágenes se guardan con el formato `report-{timestamp}-{rand}.ext` para garantizar unicidad.
 - Las imágenes tienen política pública de lectura, accesibles vía el proxy de Next.js.
@@ -102,7 +92,7 @@ Almacenamiento de objetos compatible con S3.
 
 ### Servicios adicionales
 
-El backend incorpora:
+Más allá de la lógica de negocio central, el backend incorpora una serie de capacidades transversales:
 
 - Validación JWT propia.
 - Integración OAuth2/OpenID Connect mediante Keycloak.
@@ -185,7 +175,7 @@ PetNote
 
 ## Roles del sistema
 
-El sistema posee tres tipos de usuario:
+El sistema contempla tres tipos de usuario, cada uno con un conjunto de capacidades que se corresponde con su papel dentro del proceso de adopción.
 
 ### Usuario
 
@@ -200,9 +190,9 @@ Puede:
 
 ### Adoptante
 
-Es un usuario que completó una solicitud de adopción.
+Se trata de un usuario que ya completó una solicitud de adopción y, en consecuencia, obtiene acceso a las funcionalidades vinculadas al acompañamiento del proceso.
 
-Además de las funcionalidades de Usuario puede:
+Además de todo lo que puede hacer un Usuario, el Adoptante puede:
 
 - Solicitar adopciones.
 - Participar en evaluaciones.
@@ -211,7 +201,7 @@ Además de las funcionalidades de Usuario puede:
 
 ### Administrador
 
-Gestiona la operación del refugio.
+Es quien gestiona la operación cotidiana del refugio y, por lo tanto, cuenta con las atribuciones más amplias del sistema.
 
 Puede:
 
@@ -225,7 +215,7 @@ Puede:
 
 ## Arquitectura lógica
 
-La aplicación está organizada en cuatro dominios principales:
+Desde el punto de vista funcional, la aplicación está organizada en cuatro dominios principales, cada uno con una responsabilidad acotada y una entidad central que lo representa.
 
 ### Gestión de Usuarios
 
@@ -316,7 +306,7 @@ Entidad principal:
 
 ## Infraestructura Docker
 
-La plataforma se ejecuta mediante Docker Compose.
+La plataforma se ejecuta íntegramente mediante Docker Compose, lo que permite levantar todos los servicios de forma coordinada y reproducible, tanto en desarrollo como en las entregas académicas.
 
 Servicios desplegados:
 

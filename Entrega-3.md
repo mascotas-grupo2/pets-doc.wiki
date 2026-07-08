@@ -1,10 +1,10 @@
-# 🚀 Entrega 3
+# Entrega 3
 
 ## 1. Novedades respecto a la Entrega 2
 
 ### Estado "Devuelta al dueño" — Implementado
 
-En la Entrega 2 se identificó la necesidad de este estado y quedó planificado. En esta entrega se completa su implementación.
+Durante la Entrega 2 se detectó la necesidad de contar con este estado y se lo dejó planificado para una etapa posterior. En esta entrega, finalmente, se concreta su implementación y se integra al ciclo de vida de la mascota.
 
 **Comportamiento al activar el estado:**
 - Cierra la publicación.
@@ -21,7 +21,7 @@ En la Entrega 2 se identificó la necesidad de este estado y quedó planificado.
 
 ## 2. Roles
 
-El sistema contempla tres tipos de usuario.
+El sistema contempla tres tipos de usuario, con capacidades que se van acumulando: cada rol hereda lo que puede hacer el anterior y suma sus propias atribuciones.
 
 ```mermaid
 %%{init: {'theme':'default'}}%%
@@ -166,7 +166,7 @@ erDiagram
 
 ## 5. Arquitectura lógica
 
-La aplicación está organizada en cuatro dominios principales.
+La aplicación se organiza en cuatro dominios principales que se encadenan de manera natural: la gestión de usuarios habilita la de mascotas, esta da lugar a las adopciones y, finalmente, cada adopción concretada abre la etapa de seguimientos.
 
 ```mermaid
 %%{init: {'theme':'default'}}%%
@@ -243,23 +243,23 @@ stateDiagram-v2
     end note
 ```
 
-> **Nota sobre "Encontrada".** En la Entrega 3 se eliminó el estado público **"Encontrada"**: la información de "alguien la vio" pasó a resolverse con los **avistamientos** (botón **"La vi"**), que notifican al dueño y al refugio y arman el recorrido del animal. Cuando el refugio recupera a la mascota, la publicación pasa a **"En refugio"** y queda **en pausa** (fuera del listado público) hasta que se republica **"En adopción"**.
+> **Nota sobre "Encontrada".** En la Entrega 3 se decidió eliminar el estado público **"Encontrada"**, ya que resultaba redundante. La información de que "alguien la vio" pasó a canalizarse mediante los **avistamientos** (botón **"La vi"**), que notifican al dueño y al refugio y, a la vez, van reconstruyendo el recorrido del animal. Recién cuando el refugio efectivamente recupera a la mascota, la publicación pasa a **"En refugio"** y queda **en pausa** (fuera del listado público) hasta que se la republica como **"En adopción"**.
 
 ### Tabla de estados
 
-| Estado            | Descripción                                                                                                                              |
+| Estado | Descripción |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Perdida           | Reportada por su dueño como desaparecida. Recibe avistamientos ("La vi") de la comunidad.                                               |
-| En refugio        | Recuperada y bajo cuidado del refugio (engloba _en tránsito_ y _en tratamiento médico_). **La publicación queda en pausa**, oculta del público, mientras se trata al animal. |
-| En adopción       | Apta y **republicada**: vuelve a ser pública para recibir solicitudes de adopción.                                                      |
-| Adoptada          | Asignada a un adoptante aprobado; inicia el seguimiento post-adopción.                                                                  |
-| Devuelta al dueño | Dueño identificado, publicación cerrada ✅ _Implementado en Entrega 3_                                                                  |
+| Perdida | Reportada por su dueño como desaparecida. Recibe avistamientos ("La vi") de la comunidad. |
+| En refugio | Recuperada y bajo cuidado del refugio (engloba _en tránsito_ y _en tratamiento médico_). **La publicación queda en pausa**, oculta del público, mientras se trata al animal. |
+| En adopción | Apta y **republicada**: vuelve a ser pública para recibir solicitudes de adopción. |
+| Adoptada | Asignada a un adoptante aprobado; inicia el seguimiento post-adopción. |
+| Devuelta al dueño | Dueño identificado, publicación cerrada _Implementado en Entrega 3_ |
 
 ---
 
 ## 7. Flujo completo: desde la publicación hasta la adopción con seguimiento
 
-Este diagrama representa el caso de uso más complejo del sistema, cubriendo el ciclo de vida completo de una mascota desde que es publicada hasta que es adoptada con seguimiento post-adopción.
+El siguiente diagrama representa el caso de uso más complejo del sistema. Recorre el ciclo de vida completo de una mascota, desde el momento en que se la publica hasta que es adoptada e integra, además, la etapa de seguimiento post-adopción. Por su extensión, se lo organiza en cuatro fases sucesivas que se describen a continuación.
 
 ```mermaid
 %%{init: {'theme':'neutral'}}%%
@@ -351,7 +351,7 @@ flowchart TD
 
 ## 8. Flujo de solicitud de adopción (máquina de estados)
 
-Una solicitud avanza por una **máquina de estados incremental**: desde el panel de Solicitudes, el refugio la promueve **un paso a la vez**. No se puede saltear ni retroceder estados (el backend responde `409`), y algunas transiciones exigen completar un **checklist de evaluación** del adoptante. En cualquier momento la solicitud puede pasar a **Descartada**.
+Cada solicitud avanza a través de una **máquina de estados incremental**: desde el panel de Solicitudes, el refugio la promueve **un paso a la vez**. El diseño impide saltear o retroceder estados —ante un intento de ese tipo, el backend responde `409`—, y algunas transiciones solo se habilitan una vez completado el **checklist de evaluación** del adoptante. Como salida excepcional, la solicitud puede pasar a **Descartada** en cualquier momento del proceso.
 
 ```mermaid
 %%{init: {'theme':'default'}}%%
@@ -388,11 +388,11 @@ stateDiagram-v2
 | 1205 | **Aceptada** | Adopción concretada: se alcanza **automáticamente al completar los 3 seguimientos**. | La mascota pasa a **Adoptada** y la publicación se cierra. |
 | 1206 | **Descartada** | Rechazada o cancelada por el refugio (a mano o al **rechazar un seguimiento**). | Si tenía la mascota reservada, **vuelve a "En adopción"** y se cancelan los seguimientos pendientes. |
 
-> **Checklist de evaluación del adoptante** (orden fijo): verificó identidad · consultó sobre vivienda · evaluó experiencia previa · revisó situación familiar · coordinó visita al hogar. Los dos primeros habilitan la **entrevista**; los cinco completos habilitan la **aceptación con seguimiento**.
+> **Checklist de evaluación del adoptante** (se completa en orden fijo): verificó identidad · consultó sobre vivienda · evaluó experiencia previa · revisó situación familiar · coordinó visita al hogar. Los dos primeros ítems habilitan la **entrevista**; recién con los cinco completos se habilita la **aceptación con seguimiento**.
 >
-> **Responsable vs. adoptante en los seguimientos.** Los 3 seguimientos post-adopción se crean con el **admin del refugio como responsable** y el **usuario como adoptante** (persona interesada): son dos personas distintas, no se confunden.
+> **Responsable vs. adoptante en los seguimientos.** Los 3 seguimientos post-adopción se crean con el **admin del refugio como responsable** y el **usuario como adoptante** (la persona interesada). Se trata de dos roles bien diferenciados, asignados a personas distintas, de modo que nunca se confunden entre sí.
 >
-> **Cierre y rechazo de los seguimientos.** Mientras corren los 3 seguimientos la publicación queda **suspendida** (no vuelve al público). Cuando se **completan los 3**, la solicitud pasa **automáticamente** a **Aceptada** y la mascota queda **Adoptada** (publicación cerrada). Si en cambio el refugio **rechaza** un seguimiento, la solicitud pasa a **Descartada**: se cancelan los seguimientos restantes y la publicación se **re-activa** ("En adopción"), dejando a la mascota disponible para otro adoptante (el seguimiento queda en estado **Rechazado**).
+> **Cierre y rechazo de los seguimientos.** Mientras los 3 seguimientos siguen en curso, la publicación permanece **suspendida** y no vuelve al listado público. Una vez que se **completan los 3**, la solicitud pasa **automáticamente** a **Aceptada** y la mascota queda **Adoptada**, con la publicación cerrada. Si, en cambio, el refugio **rechaza** alguno de los seguimientos, la solicitud pasa a **Descartada**: se cancelan los seguimientos restantes y la publicación se **re-activa** ("En adopción"), con lo que la mascota vuelve a estar disponible para otro adoptante (el seguimiento afectado queda registrado en estado **Rechazado**).
 
 ---
 
@@ -412,24 +412,24 @@ flowchart TD
 
 ## 10. Estado actual del proyecto
 
-| Módulo                     | Estado                     |
+| Módulo | Estado |
 | -------------------------- | -------------------------- |
-| Gestión de usuarios        | ✅ Implementado            |
-| Gestión de mascotas        | ✅ Implementado            |
-| Gestión de adopciones      | ✅ Implementado            |
-| Gestión de comentarios     | ✅ Implementado            |
-| Gestión de seguimientos    | ✅ Implementado            |
-| Estado "Devuelta al dueño" | ✅ Implementado            |
-| Chat adoptante-refugio     | ✅ Implementado            |
-| Seguimiento post-adopción  | ✅ Implementado            |
+| Gestión de usuarios | Implementado |
+| Gestión de mascotas | Implementado |
+| Gestión de adopciones | Implementado |
+| Gestión de comentarios | Implementado |
+| Gestión de seguimientos | Implementado |
+| Estado "Devuelta al dueño" | Implementado |
+| Chat adoptante-refugio | Implementado |
+| Seguimiento post-adopción | Implementado |
 
 ---
 
 ## 11. Conclusiones
 
-En esta entrega se completó el ciclo de vida completo de las mascotas con la incorporación del estado "Devuelta al dueño" y se documentó el flujo integral desde la publicación hasta la adopción con seguimiento post-adopción.
+Esta entrega permitió cerrar el ciclo de vida de las mascotas. La incorporación del estado "Devuelta al dueño" completó el conjunto de situaciones que el sistema debía contemplar y, en paralelo, se documentó el flujo integral que va desde la publicación inicial hasta la adopción con su correspondiente seguimiento post-adopción.
 
-El sistema cubre ahora todos los estados posibles de una mascota y los procesos asociados: publicación, ingreso al refugio, tratamiento médico, adopción con solicitud y chat, seguimiento con visitas de control, y finalización exitosa o reingreso excepcional.
+De este modo, el sistema abarca hoy todos los estados posibles de una mascota junto con los procesos asociados a cada uno: la publicación, el ingreso al refugio, el tratamiento médico, la adopción articulada con solicitud y chat, el seguimiento mediante visitas de control y, por último, la finalización exitosa del proceso o el reingreso en los casos excepcionales. Con estas piezas en su lugar, la plataforma queda en condiciones de acompañar el recorrido completo de un animal dentro del ámbito del refugio.
 
 ---
 

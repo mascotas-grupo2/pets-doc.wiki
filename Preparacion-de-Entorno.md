@@ -1,16 +1,17 @@
-# ⚙️ Preparación del Entorno de Desarrollo
+# Preparación del Entorno de Desarrollo
 # Preparación de Entorno
 
-Esta guía explica cómo clonar y levantar el proyecto completo en local, incluyendo HTTPS con certificados auto-firmados necesarios para que el SSO con Keycloak funcione correctamente.
-Este documento describe los pasos necesarios para configurar el entorno de desarrollo y producción. La arquitectura utiliza un proxy inverso (Nginx) que depende de variables de entorno para gestionar los dominios y certificados.
+Esta guía explica cómo clonar y levantar el proyecto completo en un entorno local, incluyendo la configuración de HTTPS mediante certificados autofirmados, un requisito indispensable para que el inicio de sesión único (SSO) con Keycloak funcione correctamente.
+
+En las secciones que siguen se detallan los pasos necesarios para preparar tanto el entorno de desarrollo como el de producción. Conviene tener presente que la arquitectura se apoya en un proxy inverso (Nginx), cuyo comportamiento depende de una serie de variables de entorno encargadas de gestionar los dominios y los certificados.
 
 ---
 ## Configuración de Variables de Entorno (.env)
 
 ## 1. Requisitos Previos
-Cree o edite el archivo `.env` en la raíz del proyecto y asegúrese de definir las siguientes variables. Estas serán utilizadas por Docker y la plantilla de Nginx (`default.conf.template`).
+Cree o edite el archivo `.env` en la raíz del proyecto y defina en él las variables que se listan a continuación. Estas serán consumidas tanto por Docker como por la plantilla de Nginx (`default.conf.template`).
 
-Asegurate de tener instaladas las siguientes herramientas antes de comenzar:
+Antes de comenzar, conviene verificar que estén instaladas las siguientes herramientas:
 ### Dominios y SSL
 
 | Herramienta | Versión mínima | Verificar con |
@@ -31,7 +32,7 @@ DOMAIN_MINIO=minio.localdev.me
 
 ## 2. Clonar los Repositorios
 
-El proyecto está dividido en repositorios separados. Clonalos dentro de una misma carpeta raíz:
+El proyecto se organiza en varios repositorios independientes. Para trabajar con comodidad, conviene clonarlos dentro de una misma carpeta raíz:
 
 ```bash
 mkdir huellitas-unidas && cd huellitas-unidas
@@ -56,15 +57,15 @@ La estructura esperada es:
 huellitas-unidas/
 ├── pets-front/
 ├── pets-backend/
-└── docker-compose.yml        ← nginx, keycloak config
+└── docker-compose.yml ← nginx, keycloak config
 ```
-Configure las variables de conexión para la base de datos:
+A continuación se configuran las variables de conexión correspondientes a la base de datos:
 
 ---
 
 ## 3. Configurar HTTPS con mkcert
 
-Keycloak **requiere HTTPS** para el flujo SSO. Usamos `mkcert` para generar certificados locales de confianza que el navegador acepta sin advertencias.
+Keycloak **requiere HTTPS** para llevar adelante el flujo de SSO. Por eso recurrimos a `mkcert`, una herramienta que genera certificados locales de confianza y que el navegador acepta sin mostrar advertencias.
 
 ### 3.1 Instalar mkcert
 
@@ -93,7 +94,7 @@ cd pets-infra/nginx/certs
 mkcert localdev.me api.localdev.me auth.localdev.me pets.localdev.me
 ```
 
-Esto genera dos archivos que Nginx utilizará:
+Como resultado se obtienen dos archivos que luego utilizará Nginx:
 - `localdev.me+1.pem` → certificado público → Renombrar a `localdev.me.pem`
 - `localdev.me+1-key.pem` → clave privada → Renombrar a `localdev.me.key`
 
@@ -110,7 +111,7 @@ cd ./
 cp .env.example .env
 ```
 
-Completá el archivo `.env` con los siguientes valores:
+Una vez creado, completá el archivo `.env` con los valores que se indican a continuación:
 
 ```env
 # Dominios de los servicios
@@ -172,7 +173,7 @@ cd ./ (Raiz del proyecto)
 docker compose up --build
 ```
 
-Una vez levantado, los servicios estarán disponibles en:
+Una vez que el stack esté en funcionamiento, los servicios quedarán disponibles en las siguientes direcciones:
 
 | Servicio | URL |
 | :--- | :--- |
@@ -185,13 +186,13 @@ Una vez levantado, los servicios estarán disponibles en:
 
 ## 6. Cargar Datos Iniciales (Seeds)
 
-Con el stack corriendo, ejecutá las semillas para poblar la base de datos con usuarios y mascotas de prueba:
+Con el stack ya en ejecución, el siguiente paso es correr las semillas, que poblarán la base de datos con usuarios y mascotas de prueba:
 
 ```bash
 docker compose exec backend npm run seed
 ```
 
-Esto crea:
+Este proceso da de alta:
 - **Usuario Admin:** `admin@admin.com` / `admin1234!`
 - **Usuario Refugio de prueba:** con mascotas precargadas
 - **Mascotas de prueba:** con imágenes en MinIO
@@ -199,7 +200,7 @@ Esto crea:
 ---
 ## 7. Configuración de SSO con Google (Identity Provider)
 
-Para permitir que los usuarios inicien sesión con su cuenta de Google, debés configurar Google como un **Identity Provider (IdP)** en Keycloak.
+Para que los usuarios puedan iniciar sesión con su cuenta de Google, es necesario configurar Google como **Identity Provider (IdP)** dentro de Keycloak.
 
 ### 6.1 En Google Cloud Console
 1. Accedé a [Google Cloud Console](https://console.cloud.google.com/).
@@ -230,7 +231,7 @@ Para permitir que los usuarios inicien sesión con su cuenta de Google, debés c
 ---
 ## 8. Configuración de Correo (SMTP Gmail) 
 
-Para que el sistema envíe correos (verificación de cuenta), seguí este instructivo: 
+Para que el sistema pueda enviar correos (por ejemplo, los de verificación de cuenta), seguí los pasos que se describen a continuación: 
 
 1. Verificación en 2 pasos: Activala en tu cuenta de Google (Seguridad > Acceso a Google). 
 2. Contraseña de Aplicación:
@@ -241,7 +242,7 @@ Para que el sistema envíe correos (verificación de cuenta), seguí este instru
 
 ## 9. Verificación Final
 
-Checklist para confirmar que todo funciona:
+Para confirmar que todo quedó funcionando como corresponde, conviene repasar la siguiente lista de comprobación:
 
 - [ ] `https://localdev.me` carga sin advertencia de certificado.
 - [ ] El login redirige correctamente a `https://auth.localdev.me`.

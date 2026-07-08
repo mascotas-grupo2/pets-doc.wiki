@@ -1,10 +1,10 @@
-# 🏢 Arquitectura Multi-Tenant (Refugios)
+# Arquitectura Multi-Tenant (Refugios)
 
 ## 1. Qué resuelve
 
-Originalmente la plataforma operaba como un único refugio. La arquitectura **multi-tenant** permite que **varios refugios convivan en una misma instancia** de la aplicación, cada uno viendo y gestionando **solo sus propios datos**, mientras que los **reportes públicos de la comunidad** (mascotas perdidas y encontradas) siguen siendo visibles de forma transversal.
+En sus orígenes, la plataforma operaba como un único refugio. La arquitectura **multi-tenant** cambia ese esquema y permite que **varios refugios convivan en una misma instancia** de la aplicación: cada uno ve y gestiona **solo sus propios datos**, mientras que los **reportes públicos de la comunidad** —las mascotas perdidas y encontradas— siguen siendo visibles de forma transversal para todos.
 
-Un "tenant" es un **refugio**. El aislamiento se aplica en dos capas independientes:
+En este modelo, un "tenant" es un **refugio**, y el aislamiento entre ellos se apoya en dos capas independientes:
 
 1. **Capa de aplicación** — helpers de scoping en los controladores (siempre activa).
 2. **Row-Level Security (RLS) de PostgreSQL** — defensa en profundidad a nivel de base de datos (opcional, activable por variable de entorno).
@@ -13,7 +13,7 @@ Un "tenant" es un **refugio**. El aislamiento se aplica en dos capas independien
 
 ## 2. Roles
 
-El multi-tenant incorpora el rol **superadmin** por encima del administrador de refugio.
+El esquema multi-tenant suma un nuevo rol, el de **superadmin**, que se ubica por encima del administrador de refugio y se ocupa de la gestión de la plataforma en su conjunto.
 
 | Rol | Alcance | Puede |
 | :--- | :--- | :--- |
@@ -37,13 +37,13 @@ flowchart LR
     U --> U1[Publicar / comentar / consultar]
 ```
 
-> El **adoptante** sigue siendo un estado del Usuario (completó una solicitud), no un rol aparte.
+> El **adoptante** no es un rol aparte, sino un estado del Usuario: el de quien completó una solicitud de adopción.
 
 ---
 
 ## 3. Modelo de datos
 
-Se agrega la entidad **Refugio** y una columna `refugioId` (FK, *nullable*) a las entidades gestionadas por un refugio.
+El modelo incorpora la entidad **Refugio** y, en cada una de las entidades que un refugio puede gestionar, una columna `refugioId` (FK, *nullable*) que las vincula con su refugio de origen.
 
 ```
 Refugio
@@ -96,7 +96,7 @@ erDiagram
 
 ## 4. Modelo de aislamiento (scoping)
 
-La regla central vive en `pets-backend/src/lib/tenant.ts`. Toda consulta de admin pasa por estos helpers en vez de leer la tabla completa.
+La regla central del aislamiento vive en `pets-backend/src/lib/tenant.ts`. En lugar de leer la tabla completa, toda consulta que hace un administrador pasa primero por estos helpers, que se encargan de acotar los resultados a lo que ese usuario tiene permitido ver.
 
 | Helper | Qué hace |
 | :--- | :--- |
@@ -118,20 +118,20 @@ flowchart TD
     Q -->|Admin de refugio| SCOPE["Su refugio + reportes públicos (refugioId NULL)"]
 ```
 
-- **Mascotas** usan *visibilidad* (propio refugio **OR** público), porque los perdidos/encontrados son comunitarios.
-- **Adopciones, seguimientos, actividad** usan *scope estricto* (solo el refugio propio).
-- **Superadmin:** `tenantScope` lo deja sin scope. En la práctica solo consulta la sección Personas (usuarios de toda la plataforma); no accede a las vistas operativas de los refugios.
-- Las **mutaciones** (aprobar, rechazar, etc.) mantienen la convención existente del proyecto: la aislación se aplica en la capa de lectura/listado.
+- Las **mascotas** se rigen por *visibilidad* (el propio refugio **OR** lo público), ya que los reportes de perdidos y encontrados son de alcance comunitario.
+- Las **adopciones, los seguimientos y la actividad** aplican un *scope estricto*: se limitan al refugio propio, sin excepciones.
+- El **superadmin** queda sin scope, porque `tenantScope` no le impone restricción alguna. En la práctica, sin embargo, solo consulta la sección Personas —los usuarios de toda la plataforma— y no accede a las vistas operativas de los refugios.
+- Las **mutaciones** (aprobar, rechazar y demás) respetan la convención ya vigente en el proyecto: el aislamiento se aplica en la capa de lectura y listado.
 
 ---
 
 ## 5. Row-Level Security (defensa en profundidad)
 
-Además del scoping de aplicación, existe una capa RLS en PostgreSQL (migración `AddRowLevelSecurity`).
+Por encima del scoping de aplicación, el sistema suma una segunda barrera: una capa de RLS en PostgreSQL, introducida por la migración `AddRowLevelSecurity`.
 
-- Crea el rol de aplicación **`pets_app`** con políticas de tenant sobre `pet`, `adoption`, `seguimientos` y `activity`, más una política `pet_public_read` para reportes activos.
-- El middleware **`tenantContext`** (`src/middleware/rls-context.ts`) corre cada request dentro de una transacción que hace `SET LOCAL ROLE "pets_app"` y fija `app.current_refugio` / `app.is_superadmin` con `set_config(...)`. Así, aunque un query olvide el scope, Postgres filtra igual.
-- Está **desactivada por defecto** y se enciende con la variable `RLS_ENABLED=true` (el usuario de `DATABASE_URL` debe poder hacer `SET ROLE pets_app`). En `docker-compose.yml` el backend ya la trae en `true`.
+- Crea el rol de aplicación **`pets_app`** con políticas de tenant sobre `pet`, `adoption`, `seguimientos` y `activity`, a las que se agrega una política `pet_public_read` para los reportes activos.
+- El middleware **`tenantContext`** (`src/middleware/rls-context.ts`) envuelve cada request en una transacción que ejecuta `SET LOCAL ROLE "pets_app"` y fija `app.current_refugio` / `app.is_superadmin` mediante `set_config(...)`. De este modo, aun cuando un query olvide aplicar el scope, Postgres se encarga de filtrar por su cuenta.
+- La capa viene **desactivada por defecto** y se enciende con la variable `RLS_ENABLED=true`; para ello, el usuario de `DATABASE_URL` debe poder ejecutar `SET ROLE pets_app`. En `docker-compose.yml`, el backend ya la trae activada en `true`.
 
 | Variable | Propósito |
 | :--- | :--- |
@@ -142,10 +142,10 @@ Además del scoping de aplicación, existe una capa RLS en PostgreSQL (migració
 
 ## 6. Autenticación y endpoints
 
-- El **JWT** incluye el claim `refugio_id`, del que se deriva el `refugioId` del `AuthUser`.
-- `requireRefugioAdmin` (vistas operativas: dashboard, mascotas, adopciones, etc.) → **solo admin de refugio**.
-- `requireAdmin` (Personas / gestión de usuarios) → **admin y superadmin**.
-- `requireSuperadmin` → ABM de refugios.
+- El **JWT** incluye el claim `refugio_id`, a partir del cual se deriva el `refugioId` del `AuthUser`.
+- `requireRefugioAdmin` protege las vistas operativas (dashboard, mascotas, adopciones, etc.) y habilita **solo al admin de refugio**.
+- `requireAdmin` cubre la sección Personas y la gestión de usuarios, accesible tanto para el **admin como para el superadmin**.
+- `requireSuperadmin` reserva el ABM de refugios exclusivamente para el superadmin.
 
 | Método | Ruta | Acceso |
 | :--- | :--- | :--- |
@@ -159,15 +159,15 @@ Además del scoping de aplicación, existe una capa RLS en PostgreSQL (migració
 
 ## 7. Frontend
 
-- El tipo `User` incorpora `refugioId`; el rol `superadmin` se distingue de `admin`.
-- El **superadmin solo ve las secciones Personas y Refugios**: el sidebar filtra el resto y el layout del panel lo redirige si intenta entrar por URL a otra sección.
-- El **admin de refugio** ve el nombre de su refugio en el topbar (solo lectura) y todas sus secciones operativas (dashboard, mascotas, adopciones, etc.), acotadas a su refugio por el backend.
+- El tipo `User` incorpora `refugioId` y distingue el rol `superadmin` del de `admin`.
+- El **superadmin solo ve las secciones Personas y Refugios**: el sidebar oculta el resto y, si intenta entrar por URL a otra sección, el layout del panel lo redirige de vuelta.
+- El **admin de refugio** ve el nombre de su refugio en el topbar —en modo de solo lectura— junto con todas sus secciones operativas (dashboard, mascotas, adopciones, etc.), que el backend ya se encarga de acotar a su refugio.
 
 ---
 
 ## 8. Datos de ejemplo (seed)
 
-El seed crea dos refugios de demostración — **Refugio Morón** y **Refugio Hurlingham** — y, al final del proceso (una vez creadas todas las mascotas, incluidas las históricas), reparte entre ambos las mascotas en estados gestionados; adopciones y seguimientos heredan el refugio de su mascota. Los reportes públicos (perdidos/encontrados) quedan con `refugioId = NULL`.
+El seed genera dos refugios de demostración —**Refugio Morón** y **Refugio Hurlingham**— y, al cierre del proceso, una vez creadas todas las mascotas (incluidas las históricas), reparte entre ambos las que se encuentran en estados gestionados. Las adopciones y los seguimientos, por su parte, heredan el refugio de la mascota a la que pertenecen, mientras que los reportes públicos de perdidos y encontrados quedan con `refugioId = NULL`.
 
 ---
 

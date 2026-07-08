@@ -1,21 +1,21 @@
-# 🚀 Entrega 1
+# Entrega 1
 
-Esta página documenta el estado de la primera entrega del proyecto: las funcionalidades implementadas, las decisiones tomadas y lo que queda pendiente para la siguiente iteración.
+Esta página reúne el estado de la primera entrega del proyecto. En ella se detallan las funcionalidades ya implementadas, las decisiones técnicas que las respaldan y el trabajo que queda pendiente de cara a la siguiente iteración.
 
 ---
 
 ## 1. Objetivo de la Entrega
 
-Demostrar la viabilidad técnica del proyecto con un prototipo funcional que cubra los flujos más críticos: autenticación, visualización de mascotas y postulación básica para adopción.
+El propósito de esta entrega es demostrar la viabilidad técnica del proyecto a través de un prototipo funcional. Para ello, se buscó cubrir los flujos más críticos del sistema: la autenticación de usuarios, la visualización de mascotas y una postulación básica para adopción. Estos tres pilares permiten validar que la arquitectura elegida sostiene el recorrido esencial de la plataforma.
 
 ---
 
 ## 2. Funcionalidades Implementadas
 
-### ✅ Registro, login y seguridad de cuenta
-El usuario puede registrarse completando un formulario con nombre, email y contraseña.
+### Registro, login y seguridad de cuenta
+Cualquier persona puede crear una cuenta completando un formulario sencillo con su nombre, correo electrónico y contraseña. A partir de ahí, se activa un recorrido de autenticación pensado para resguardar la seguridad de la cuenta desde el primer momento.
 
-El flujo de autenticación incluye:
+El flujo de autenticación contempla:
 - Hash de contraseña en backend.
 - Envío de correo de verificación.
 - Bloqueo de login hasta verificar el email.
@@ -23,10 +23,10 @@ El flujo de autenticación incluye:
 - Inicio de sesión mediante SSO con Keycloak/Google.
 - Recuperación y restablecimiento de contraseña por email.
 
-### ✅ Mascotas y reportes
-El usuario puede consultar publicaciones activas y ver el detalle de cada mascota.
+### Mascotas y reportes
+El usuario puede explorar las publicaciones activas y acceder al detalle de cada mascota. Además, cuenta con la posibilidad de reportar una mascota mediante un proceso guiado que ordena la carga de información paso a paso.
 
-El flujo de reporte incluye:
+El flujo de reporte comprende:
 - Formulario tipo Wizard (paso a paso).
 - Datos generales de la mascota.
 - Fotos múltiples.
@@ -35,16 +35,16 @@ El flujo de reporte incluye:
 - Subida de imágenes a MinIO.
 - Geocodificación con Nominatim para guardar coordenadas.
 
-### ✅ Adopción
-El usuario puede completar una solicitud de adopción.
+### Adopción
+El usuario interesado puede iniciar y completar una solicitud de adopción, dejando registrada su intención de dar un hogar a una mascota concreta.
 
 El flujo implementado permite:
 - Completar datos personales y condiciones del hogar.
 - Asociar la solicitud a una mascota mediante `petId` cuando se inicia desde una publicación.
 - Marcar al usuario como adoptante al finalizar el formulario.
 
-### ✅ Panel de administración
-La sección de administración está implementada en frontend y backend.
+### Panel de administración
+La sección de administración se encuentra implementada tanto en el frontend como en el backend, lo que habilita una gestión integral de la plataforma desde un mismo espacio.
 
 Incluye:
 - Panel de usuarios con búsqueda, filtros, paginación y cambio de rol.
@@ -68,12 +68,12 @@ Incluye:
 
 ## 5. Pendiente para la Entrega 2
 
-- [ ] Lógica de aceptación/rechazo de solicitudes de adopción.
-- [ ] Gestión completa de solicitudes de adopción desde administración/refugio.
-- [ ] WebSockets.
-- [ ] Notificaciones por email al aceptar/rechazar una solicitud.
-- [ ] Mensajería interna entre usuario y refugio.
-- [ ] Historias.
+- [] Lógica de aceptación/rechazo de solicitudes de adopción.
+- [] Gestión completa de solicitudes de adopción desde administración/refugio.
+- [] WebSockets.
+- [] Notificaciones por email al aceptar/rechazar una solicitud.
+- [] Mensajería interna entre usuario y refugio.
+- [] Historias.
 
 ---
 

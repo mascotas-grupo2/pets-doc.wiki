@@ -1,8 +1,8 @@
-# 🚀 Entrega 2
+# Entrega 2
 
 ## 1. Roles
 
-El sistema contempla tres tipos de usuario.
+El sistema contempla tres tipos de usuario, cada uno con un alcance de permisos distinto. Esta distinción resulta clave para comprender el resto del modelo, ya que casi todas las funcionalidades se organizan alrededor de quién puede ejecutarlas. El adoptante hereda todo lo que puede hacer un usuario común y suma acciones propias del proceso de adopción, mientras que el administrador concentra las tareas de gestión y moderación.
 
 ```mermaid
 flowchart LR
@@ -137,7 +137,7 @@ erDiagram
 
 ### 4.Arquitectura lógica
 
-La aplicación está organizada en cuatro dominios principales.
+La aplicación está organizada en cuatro dominios principales, que se corresponden con las grandes áreas de negocio del proyecto. Cada dominio agrupa sus funcionalidades en torno a una entidad central y se apoya en el anterior: la gestión de usuarios habilita la de mascotas, esta da lugar a las adopciones y, finalmente, cada adopción abre la instancia de seguimiento. Esta separación por dominios facilita entender el flujo de datos y mantener acotada la responsabilidad de cada módulo.
 
 ```mermaid
 flowchart TD
@@ -212,13 +212,13 @@ stateDiagram-v2
 
 ### Tabla de estados
 
-| Estado            | Descripción                                                            |
+| Estado | Descripción |
 | ----------------- | ---------------------------------------------------------------------- |
-| Perdida           | Reportada por su dueño como desaparecida                               |
-| Encontrada        | Hallada por un usuario, sin dueño identificado aún                     |
-| En refugio        | Bajo cuidado del refugio                                               |
-| En adopción       | Disponible para recibir solicitudes                                    |
-| Adoptada          | Asignada a un adoptante aprobado                                       |
+| Perdida | Reportada por su dueño como desaparecida |
+| Encontrada | Hallada por un usuario, sin dueño identificado aún |
+| En refugio | Bajo cuidado del refugio |
+| En adopción | Disponible para recibir solicitudes |
+| Adoptada | Asignada a un adoptante aprobado |
 | Devuelta al dueño | Dueño identificado, publicación cerrada _(implementado en Entrega 3)_ |
 
 ---
@@ -243,13 +243,13 @@ flowchart TD
 
 ### Estados de adopción
 
-| Código | Estado    | Descripción                       |
+| Código | Estado | Descripción |
 | ------ | --------- | --------------------------------- |
-| 1201   | ADOPCION  | Adopción completada               |
-| 1202   | TRANSITO  | En evaluación o tránsito temporal |
-| 1203   | CANCELADO | Cancelada por adoptante o refugio |
-| 1204   | RECHAZADA | Rechazada por el refugio          |
-| 1205   | PENDIENTE | En espera de validación           |
+| 1201 | ADOPCION | Adopción completada |
+| 1202 | TRANSITO | En evaluación o tránsito temporal |
+| 1203 | CANCELADO | Cancelada por adoptante o refugio |
+| 1204 | RECHAZADA | Rechazada por el refugio |
+| 1205 | PENDIENTE | En espera de validación |
 
 ---
 
@@ -268,26 +268,26 @@ flowchart TD
 
 ## 8. Estado actual del proyecto
 
-Actualmente se encuentran implementados:
+Al cierre de esta entrega, la mayor parte de los módulos previstos ya se encuentra operativa. El siguiente cuadro resume el grado de avance de cada uno y deja señalado el único componente que aún queda pendiente:
 
-| Módulo                     | Estado                     |
+| Módulo | Estado |
 | -------------------------- | -------------------------- |
-| Gestión de usuarios        | ✅ Implementado            |
-| Gestión de mascotas        | ✅ Implementado            |
-| Gestión de adopciones      | ✅ Implementado            |
-| Gestión de comentarios     | ✅ Implementado            |
-| Gestión de seguimientos    | ✅ Implementado            |
-| Estado "Devuelta al dueño" | 🔜 Planificado — Entrega 3 |
+| Gestión de usuarios | Implementado |
+| Gestión de mascotas | Implementado |
+| Gestión de adopciones | Implementado |
+| Gestión de comentarios | Implementado |
+| Gestión de seguimientos | Implementado |
+| Estado "Devuelta al dueño" | Planificado — Entrega 3 |
 
 ---
 
 ## 9. Mejoras identificadas
 
-Durante el análisis funcional se detectó la necesidad de incorporar un nuevo estado:
+Durante el análisis funcional surgió la necesidad de incorporar un nuevo estado que hoy no está contemplado en el ciclo de vida:
 
 **Devuelta al dueño**
 
-Permitirá registrar correctamente la finalización de casos de mascotas perdidas o encontradas cuando el propietario es identificado.
+Este estado permitirá registrar de manera correcta el cierre de los casos de mascotas perdidas o encontradas cuando finalmente se identifica al propietario. Hoy esas situaciones no tienen un desenlace formal dentro del sistema, por lo que su incorporación completa un vacío del modelo actual.
 
 Casos de uso que cubre:
 
@@ -308,8 +308,8 @@ La implementación queda planificada para la **Entrega 3**.
 
 ## 10. Conclusiones
 
-La aplicación cuenta actualmente con los módulos principales necesarios para la gestión de mascotas perdidas, encontradas y adopciones.
+Al finalizar esta segunda entrega, la aplicación ya dispone de los módulos centrales que sostienen su propósito: la gestión de mascotas perdidas y encontradas, junto con el circuito completo de adopciones. Sobre esa base quedan también resueltas la administración de usuarios, la moderación de comentarios y la programación de seguimientos, lo que da al sistema una estructura funcional sólida.
 
-La próxima iteración se enfocará en completar el ciclo de vida de las mascotas mediante la incorporación del estado "Devuelta al dueño" y mejoras asociadas al flujo de recuperación.
+La próxima iteración se concentrará en cerrar el ciclo de vida de las mascotas mediante la incorporación del estado "Devuelta al dueño" y las mejoras asociadas al flujo de recuperación. Con ese agregado, cada publicación podrá alcanzar un desenlace definido, evitando casos que hoy quedan abiertos de manera indefinida.
 
 _← [Entrega 1](Entrega-1) | [Home](Home)_

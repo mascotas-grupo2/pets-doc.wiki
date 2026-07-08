@@ -1,8 +1,8 @@
-### 🐾 Huellitas Unidas
+### Huellitas Unidas
 
 * [[Home]]
 
-### 📋 Documentación
+### Documentación
 * [[Documento-de-Vision]]
 * [[Documento-de-Arquitectura]]
 * [[Multi-Tenant]]
